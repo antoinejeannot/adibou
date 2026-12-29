@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+.run/
+.DS_Store
+*.wasm
+*.zip
+.env*

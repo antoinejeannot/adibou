@@ -1,0 +1,2152 @@
+Version (script behaviour): 52
+Version (IM/EX loading): 2
+IM file suffix: 0
+EX file suffix: 0
+Game texts: Read out of language specific files
+Resources: 2, starting at 0x000058DD
+# of variables: 12835 (51340 bytes)
+# of named functions: 131
+AnimDataSize: 20 bytes
+Text center code starts at: 0x0000
+Script code starts at: 0x0084
+-----
+00000132:sub_132_BEGIN {
+00000137:	var8_5084 = "LEXIC.TMP";
+00000153:	var8_5084 = "<ME>TEMP\"+(&var8_5084);
+00000173:	push(var32_928, 4);
+00000180:	o2_checkData((&var8_5084), var32_928);
+00000188:	if (var32_928==-1 && var32_852!=256) {
+00000188:	}
+00000209:	pop(var32_928);
+00000215:	o1_palLoad(0, 55);
+00000219:	o6_createSprite(81, 640, 400, 0);
+00000228:	o1_copySprite(101, 81, 0, 0, 640, 400, 0, 0, 0);
+00000255:	o7_callFunction("BA_LIBST.TOT", "grp LibInterrompTimer", 0);
+00000299:	var8_5004 = "<ME>TEMP\";
+00000315:	var8_5004 = (&var8_5004)+"memlex.$$$";
+00000336:	o2_writeData((&var8_5004), var32_928, 0, 0);
+00000350:	o2_removeHotspot(-3);
+00000354:	o2_removeHotspot(-1);
+00000358:	var8_5964 = "BA_LEXIC.TOT";
+00000377:	var8_5644 = "BA_LEXIC.TOT";
+00000396:	sub_22306_StopOff();
+00000399:	o2_loadSound(14, 0);
+00000405:	var32_856 = var32_852;
+00000413:	switch (var32_852) {
+00000413:	case 256:
+00000426:		var32_852 = 81;
+00000432:		break;
+00000432:	case 64:
+00000441:		var32_852 = 84;
+00000448:		var8_5084 = "LEXIC.TMP";
+00000464:		var8_5084 = "<ME>TEMP\"+(&var8_5084);
+00000484:		o7_getINIValue((&var8_5084), "Acces", "NumTheme", "-1", var32_704);
+00000517:		if (var32_704<0 || var32_704>5) {
+00000536:			var32_704 = var32_22960;
+00000543:		}
+00000545:		var32_51288 = var32_704;
+00000553:		var32_51292 = 1;
+00000560:		var32_51312 = 1;
+00000566:		break;
+00000566:	case 16:
+00000575:		var32_852 = 83;
+00000582:		sub_1271_LibLexicRecu();
+00000584:		break;
+00000584:	}
+00000586:	if (var32_756!=0) {
+00000598:		sub_22464_Vide();
+00000601:		var32_756 = 0;
+00000608:		sub_22536_Wait();
+00000610:	}
+00000612:	sub_793_MainInitLexi();
+00000615:	var32_1064 = 0;
+00000622:	var32_1060 = 0;
+00000629:	repeat {
+00000634:		sub_2094_LexSquelette();
+00000636:	} until (var32_1164==255);
+00000646:	sub_1002_ReleaseLexic();
+00000649:	o2_removeHotspot(-1);
+00000653:	o2_removeHotspot(-4);
+00000657:	var8_5004 = "<ME>TEMP\";
+00000673:	var8_5004 = (&var8_5004)+"memlex.$$$";
+00000694:	o7_readData((&var8_5004), var32_928, 0, 0);
+00000708:	o5_deleteFile((&var8_5004));
+00000714:	o1_keyFunc(-1);
+00000717:	var32_836 = var32_48;
+00000725:	var32_33860 = var32_48;
+00000733:	o1_copySprite(81, 101, 0, 0, 640, 400, 0, 0, 0);
+00000760:	sub_22499_Normal();
+00000763:	oPlaytoons_freeSprite(81);
+00000766:	o1_palLoad(0, 56);
+00000770:	o1_keyFunc(1);
+00000773:	if (var32_852==256) {
+00000786:		var32_22676 = 50;
+00000792:	}
+00000793:}
+
+00000128:sub_128_ICO_UserTrai {
+00000128:}
+
+00000793:sub_793_MainInitLexi {
+00000798:	o6_createSprite(80, 640, 400, 0);
+00000812:	o6_createSprite(82, 640, 480, 0);
+00000821:	var32_736 = 0;
+00000828:	o7_openDatabase("LexBase", var32_736);
+00000844:	o7_openDatabaseTable("LexBase", "TABZONE", "<ME>APPLI_06\TABLES\TABZONE");
+00000896:	o7_openDatabaseIndex("LexBase", "TABZONE", "KEY1");
+00000925:	o7_openDatabaseTable("LexBase", "LEXIC", "<ME>APPLI_06\TABLES\LEXIC");
+00000973:	o7_openDatabaseIndex("LexBase", "LEXIC", "KEY1");
+00001000:	sub_1104_InitBarreLex();
+00001002:}
+
+00001002:sub_1002_ReleaseLexic {
+00001007:	oPlaytoons_freeSprite(80);
+00001011:	oPlaytoons_freeSprite(82);
+00001014:	sub_22306_StopOff();
+00001017:	o7_closeDatabaseTable("LexBase", "LEXIC");
+00001037:	o7_closeDatabaseTable("LexBase", "TABZONE");
+00001059:	o7_draw0xAB("LexBase");
+00001071:	var8_5084 = "<ME>TEMP\"+"LEXIC.TMP";
+00001099:	o5_deleteFile((&var8_5084));
+00001104:}
+
+00001104:sub_1104_InitBarreLex {
+00001109:	var32_932 = 0;
+00001116:	var32_#17000->{var32_932}->#176 = 264;
+00001136:	var32_#17000->{var32_932}->#312 = 265;
+00001156:	var32_#17000->{var32_932}->#448 = 250;
+00001176:	var32_#17000->{var32_932}->#584 = 263;
+00001196:	var32_#17000->{var32_932}->#720 = 251;
+00001216:	var32_#17000->{var32_932}->#856 = 253;
+00001236:	var32_#17000->{var32_932}->#992 = 255;
+00001256:	var8_6204 = "000000110";
+00001271:}
+
+00001271:sub_1271_LibLexicRecu {
+00001276:	push(var32_928, 4);
+00001276:	push(var8_4524, animDataSize);
+00001287:	var32_928 = var32_33756;
+00001295:	o7_intToString(var32_928, var8_4524);
+00001303:	var8_4524 = "exo_"+(&var8_4524);
+00001318:	var8_5004 = "<ME>APPLI_06\";
+00001338:	var8_5004 = (&var8_5004)+"APPLI.PHO";
+00001358:	o7_getINIValue((&var8_5004), (&var8_4524), "AccesLexic", "-1", var8_6684);
+00001389:	var32_2868 = 44;
+00001396:	sub_21665_DecoupeInfo();
+00001399:	o1_strToLong(var8_7484[{(var32_33760-1)} of 20], var32_928);
+00001417:	var32_704 = var32_928/100;
+00001428:	if (var32_704<=0 || var32_704>5) {
+00001447:		var32_704 = 1;
+00001453:	}
+00001455:	var32_51288 = var32_704;
+00001463:	var32_704 = (var32_928-var32_704*100)/10;
+00001483:	if (var32_704<=0 || var32_704>4) {
+00001502:		var32_852 = 84;
+00001509:		var32_704 = 1;
+00001515:	}
+00001517:	var32_51292 = var32_704;
+00001525:	var32_704 = var32_928%10;
+00001536:	if (var32_704<=0 || var32_704>15) {
+00001555:		var32_704 = 1;
+00001561:	}
+00001563:	var32_51312 = var32_704;
+00001571:	pop(var8_4524);
+00001571:	pop(var32_928);
+00001579:}
+
+00001579:sub_1579_Test {
+00001584:	var32_928 = rand(3);
+00001594:	switch (var32_928) {
+00001594:	case 0:
+00001606:		var32_852 = 256;
+00001614:		o7_displayWarning("Acces Lexique", "", "Acces depuis intro", "", "");
+00001661:		break;
+00001661:	case 1:
+00001670:		var32_852 = 64;
+00001677:		var32_928 = rand(5)+1;
+00001690:		o7_intToString(var32_928, var8_5084);
+00001698:		o7_displayWarning("Acces Lexique", "", "Simule Acces niveau module", (&var8_5084), "");
+00001755:		o7_setINIValue("<ME>TEMP\LEXIC.TMP", "Acces", "NumTheme", (&var8_5084));
+00001800:		break;
+00001800:	case 2:
+00001809:		var32_852 = 16;
+00001816:		var32_928 = rand(5)+1;
+00001829:		o7_intToString(var32_928, var8_5084);
+00001837:		o7_setINIValue("<ME>TEMP\LEXIC.TMP", "Acces", "NumTheme", (&var8_5084));
+00001883:		var32_928 = rand(4)+1;
+00001896:		o7_intToString(var32_928, var8_4684);
+00001904:		o7_setINIValue("<ME>TEMP\LEXIC.TMP", "Acces", "NumSousTheme", (&var8_4684));
+00001954:		var8_5084 = (&var8_5084)+" / ";
+00001968:		var8_5084 = (&var8_5084)+(&var8_4684);
+00001980:		o7_displayWarning("Acces Lexique", "", "Simule Acces niveau page", (&var8_5084), "page 1");
+00002041:		var8_5084 = "1";
+00002049:		o7_setINIValue("<ME>TEMP\LEXIC.TMP", "Acces", "NumPage", (&var8_5084));
+00002093:		break;
+00002093:	}
+00002094:}
+
+00002094:sub_2094_LexSquelette {
+00002099:	var8_51208 = 0;
+00002106:	if (var32_852!=83 && var32_852!=84) {
+00002125:		var32_51288 = 0;
+00002132:		var32_51292 = 0;
+00002139:		var32_51312 = 0;
+00002145:	}
+00002147:	var32_51296 = 0;
+00002154:	var32_51300 = 0;
+00002161:	var32_51304 = 0;
+00002168:	var32_51308 = 0;
+00002175:	var32_51316 = 0;
+00002182:	var32_51320 = 0;
+00002189:	var32_51324 = 0;
+00002196:	repeat {
+00002201:		switch (var32_852) {
+00002201:		case 81:
+00002213:			sub_2242_ChoixTheme();
+00002215:			break;
+00002215:		case 83:
+00002215:		case 82:
+00002215:		case 84:
+00002230:			sub_5063_ChoixSousThe();
+00002232:			break;
+00002232:		}
+00002233:	} until (var32_1164==255);
+00002242:}
+
+00002242:sub_2242_ChoixTheme {
+00002247:	sub_22306_StopOff();
+00002250:	sub_4451_BackGround();
+00002253:	if (var32_1064!=1) {
+00002265:		sub_4698_AccueilTheme();
+00002268:		var32_1064 = 1;
+00002274:	} else {
+00002280:		sub_22499_Normal();
+00002282:	}
+00002283:	sub_3920_InitZones1();
+00002286:	o1_keyFunc(-1);
+00002289:	var32_51320 = var32_48;
+00002297:	var32_51324 = 30000;
+00002305:	repeat {
+00002310:		var32_1164 = 0;
+00002317:		var32_64 = 0;
+00002324:		_hotspots->evaluate()(3524) {
+00002324:			set_hotspot_count(4);
+00002324:			set_hotspot_properties(handleMouse=2, duration=8, leaveWinIndex=0, hotspotIndex1=1, hotspotIndex2=0, needRecalc=0)
+00002324:			add_hotspot(0, 130, 3533, 640, 480, 1, 1, 0, 0, 0, 0, 3553);
+00002324:			add_hotspot(1, 11, 0, 0, 0, 0);
+00002324:			add_hotspot(2, 0, 0, 0, 256, 1281, 3587, 9064);
+00002324:			add_hotspot(3, 0, 0, 0, 0, 0, 45945, 45947);
+00002324:		}
+00002327:		if (var32_64!=200 && var32_64!=201) {
+00002348:			var32_51320 = var32_48;
+00002355:		} else {
+00002361:			sub_4655_TraiteBarre();
+00002364:			if (var32_1164==253) {
+00002377:				if (var32_732==0) {
+00002389:					var32_732 = 1;
+00002396:					sub_5026_EntreDansAid();
+00002398:				} else {
+00002404:					var32_51320 = var32_48;
+00002412:					var32_732 = 0;
+00002419:					sub_22499_Normal();
+00002421:				}
+00002421:			}
+00002422:		}
+00002422:	} until (var32_1164==255 || var32_852==82);
+00002438:}
+
+00002438:sub_2438_InMyZones {
+00002443:	if (var32_68!=0) {
+00002455:		if (var32_68<0) {
+00002455:		} else {
+00002455:		}
+00002471:	} else {
+00002477:		var32_1164 = var32_64;
+00002485:		var32_51320 = var32_48;
+00002493:		sub_2502_TraiteMyZone();
+00002495:	}
+00002496:	var32_68 = 0;
+00002502:}
+
+00002502:sub_2502_TraiteMyZone {
+00002507:	switch (var32_1164) {
+00002507:	case 1:
+00002507:	case 2:
+00002507:	case 3:
+00002507:	case 4:
+00002507:	case 5:
+00002531:		if (var32_732==1) {
+00002543:			switch (var32_1164) {
+00002543:			case 1:
+00002555:				var8_6684 = "LKTCAI01.VMD";
+00002573:				break;
+00002573:			case 2:
+00002582:				var8_6684 = "LKTMAI01.VMD";
+00002600:				break;
+00002600:			case 3:
+00002609:				var8_6684 = "LKTNAI01.VMD";
+00002627:				break;
+00002627:			case 4:
+00002636:				var8_6684 = "LKTVAI01.VMD";
+00002654:				break;
+00002654:			case 5:
+00002663:				var8_6684 = "LKTOAI01.VMD";
+00002681:				break;
+00002681:			}
+00002683:			sub_22263_VoixOff();
+00002685:		} else {
+00002691:			o7_callFunction("BA_LIB", "cur Clic", 0);
+00002716:			o1_playSound(14, 1, 0);
+00002726:			o1_capturePush(var32_3924[{var32_1164} of 30][{0} of 5], var32_3924[{var32_1164} of 30][{1} of 5], var32_3924[{var32_1164} of 30][{2} of 5]+3, var32_3924[{var32_1164} of 30][{3} of 5]+3);
+00002789:			o1_copySprite(80, 101, var32_3924[{var32_1164} of 30][{0} of 5], var32_3924[{var32_1164} of 30][{1} of 5], var32_3924[{var32_1164} of 30][{2} of 5]+3, var32_3924[{var32_1164} of 30][{3} of 5]+3, var32_3924[{var32_1164} of 30][{0} of 5], var32_3924[{var32_1164} of 30][{1} of 5], 1);
+00002887:			o1_keyFunc(1);
+00002890:			o7_callFunction("BA_LIB.TOT", "lib relache", 0);
+00002922:			o7_callFunction("BA_LIB", "cur Normal", 0);
+00002949:			o1_keyFunc(120);
+00002952:			o1_capturePop();
+00002953:			sub_22536_Wait();
+00002956:			o1_keyFunc(1);
+00002959:			var32_51288 = var32_1164;
+00002967:			var32_852 = 82;
+00002974:			var32_51292 = 1;
+00002981:			var32_51312 = 1;
+00002988:			push(var32_928, 4);
+00002995:			var32_928 = var32_51288;
+00003003:			o7_intToString(var32_928, var8_5084);
+00003011:			var8_5164 = (&var8_5084)+";0;0";
+00003026:			o7_findDatabaseRecord("LexBase", "LEXIC", (&var8_5164));
+00003050:			o7_checkAnyDatabaseRecordFound("LexBase", "TABZONE", #49636#);
+00003077:			var8_6684 = "";
+00003084:			if (var32_49636==0) {
+00003096:				o7_getDatabaseRecordValue("LexBASE", "LEXIC", "Nom", var8_5084);
+00003124:			}
+00003126:			var8_6684 = (&var8_5084);
+00003134:			pop(var32_928);
+00003140:			sub_22344_VoixOffBI();
+00003142:		}
+00003142:		break;
+00003142:	case 10:
+00003151:		if (var32_732==1) {
+00003163:			var8_6684 = "LKTSAI01.VMD";
+00003182:			sub_22263_VoixOff();
+00003184:		} else {
+00003190:			sub_22306_StopOff();
+00003193:			o7_callFunction("BA_LIB", "cur Clic", 0);
+00003218:			o1_playSound(14, 1, 0);
+00003228:			o1_capturePush(var32_3924[{var32_1164} of 30][{0} of 5], var32_3924[{var32_1164} of 30][{1} of 5], var32_3924[{var32_1164} of 30][{2} of 5]+3, var32_3924[{var32_1164} of 30][{3} of 5]+3);
+00003291:			o1_copySprite(80, 101, var32_3924[{var32_1164} of 30][{0} of 5], var32_3924[{var32_1164} of 30][{1} of 5], var32_3924[{var32_1164} of 30][{2} of 5]+3, var32_3924[{var32_1164} of 30][{3} of 5]+3, var32_3924[{var32_1164} of 30][{0} of 5], var32_3924[{var32_1164} of 30][{1} of 5], 1);
+00003389:			o1_keyFunc(1);
+00003392:			o7_callFunction("BA_LIB.TOT", "lib relache", 0);
+00003424:			o7_callFunction("BA_LIB", "cur Normal", 0);
+00003451:			o1_keyFunc(120);
+00003454:			o1_capturePop();
+00003455:			sub_22536_Wait();
+00003458:			o1_keyFunc(1);
+00003461:			sub_11945_JeuDuLexique();
+00003464:			sub_4451_BackGround();
+00003467:			sub_3920_InitZones1();
+00003470:			sub_22499_Normal();
+00003472:		}
+00003472:		break;
+00003472:	default:
+00003479:		o7_displayWarning("", "choix des themes", "", "autre zones", "  ");
+00003524:		break;
+00003524:	}
+00003524:}
+
+00003764:sub_3764_NoAction {
+00003769:	o1_keyFunc(-1);
+00003772:	if (var32_212>0) {
+00003784:		var32_51320 = var32_48;
+00003791:	} else {
+00003797:		var32_1140 = var32_48-var32_51320;
+00003809:		if (var32_1140>var32_51324) {
+00003822:			if (var32_732==1) {
+00003834:				var8_4524 = "LKTXAI02";
+00003848:			} else {
+00003854:				if (var32_16384!=1) {
+00003866:					var8_4524 = "LKTXNA01";
+00003880:				} else {
+00003886:					var8_4524 = "LKTXNA99";
+00003900:				}
+00003900:			}
+00003901:			var8_6684 = (&var8_4524);
+00003909:			sub_22263_VoixOff();
+00003912:			var32_51320 = var32_48;
+00003919:		}
+00003920:	}
+00003920:}
+
+00003920:sub_3920_InitZones1 {
+00003925:	push(var32_928, 4);
+00003925:	push(var32_944, 4);
+00003936:	o2_removeHotspot(-1);
+00003940:	var32_928 = 1;
+00003947:	while (var32_928<=10) {
+00003959:		o7_intToString(var32_928, var8_5084);
+00003967:		var8_5084 = "L;1;1;"+(&var8_5084);
+00003984:		o7_findDatabaseRecord("LexBase", "TABZONE", (&var8_5084));
+00004010:		o7_checkAnyDatabaseRecordFound("LexBase", "TABZONE", #49636#);
+00004037:		if (var32_49636==0) {
+00004049:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "X", var32_2920);
+00004078:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "Y", var32_2924);
+00004107:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "L", var32_2928);
+00004136:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "H", var32_2932);
+00004165:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "NUMZONE", var32_2936);
+00004200:			var32_3924[{var32_928} of 30][{0} of 5] = var32_2920;
+00004218:			var32_3924[{var32_928} of 30][{1} of 5] = var32_2924;
+00004236:			var32_3924[{var32_928} of 30][{2} of 5] = var32_2928;
+00004254:			var32_3924[{var32_928} of 30][{3} of 5] = var32_2932;
+00004272:			var32_3924[{var32_928} of 30][{4} of 5] = var32_2936;
+00004290:			o2_addHotspot(var32_3924[{var32_928} of 30][{4} of 5], var32_3924[{var32_928} of 30][{0} of 5], var32_3924[{var32_928} of 30][{1} of 5], var32_3924[{var32_928} of 30][{2} of 5], var32_3924[{var32_928} of 30][{3} of 5], 129, 0);
+00004366:		}
+00004368:		var32_928 = var32_928+1;
+00004379:		if (var32_16384!=1) {
+00004391:			if (var32_928>5 && var32_928<10) {
+00004410:				var32_928 = 10;
+00004416:			}
+00004417:		} else {
+00004423:			if (var32_928>5) {
+00004435:				var32_928 = 100;
+00004441:			}
+00004442:		}
+00004442:	}
+00004443:	pop(var32_944);
+00004443:	pop(var32_928);
+00004451:}
+
+00004451:sub_4451_BackGround {
+00004456:	if (var32_16384==1) {
+00004468:		o7_loadImage("LEXMAC.LBM", 101, 0, 0, 640, 480-80, 0, 0, 0);
+00004511:	} else {
+00004517:		o7_loadImage("LEXIK1.LBM", 101, 0, 0, 640, 480-80, 0, 0, 0);
+00004560:	}
+00004561:	var8_6204 = "000001100";
+00004577:	sub_21487_ICO_MajIcone();
+00004580:	sub_21531_ICO_AfficheI();
+00004583:	o7_loadImage("LEXIK1_B.LBM", 80, 0, 0, 640, 400, 0, 0, 0);
+00004625:}
+
+00004625:sub_4625_UserBeginMod {
+00004625:}
+
+00004629:sub_4629_UserEndModeA {
+00004634:	var32_51320 = var32_48;
+00004642:	var32_64 = 0;
+00004649:	var32_1164 = 0;
+00004655:}
+
+00004655:sub_4655_TraiteBarre {
+00004660:	switch (var32_1164) {
+00004660:	case 200:
+00004673:		sub_21487_ICO_MajIcone();
+00004676:		sub_21531_ICO_AfficheI();
+00004679:		sub_21579_ICO_Gestion();
+00004681:		break;
+00004681:	case 201:
+00004691:		var32_1164 = 0;
+00004697:		break;
+00004697:	}
+00004698:}
+
+00004698:sub_4698_AccueilTheme {
+00004703:	push(var32_928, 4);
+00004710:	var8_6684 = "Lexic";
+00004722:	var8_6764 = "PageTheme";
+00004738:	o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00004774:	var32_928 = var32_2924;
+00004782:	o1_keyFunc(1);
+00004785:	if (var32_928<=0 || var32_2920!=0) {
+00004804:		var32_928 = 0;
+00004811:		if (var32_16384!=1) {
+00004823:			var8_6684 = "LKTXIT01.VMD";
+00004841:		} else {
+00004847:			var8_6684 = "LKTXIT99.VMD";
+00004865:		}
+00004866:		var32_732 = 1;
+00004873:		sub_22429_Aide();
+00004876:		sub_22263_VoixOff();
+00004878:	} else {
+00004884:		if (var32_16384!=1) {
+00004896:			var8_6684 = "LKTXIT02.VMD";
+00004914:		} else {
+00004920:			var8_6684 = "LKTXIT98.VMD";
+00004938:		}
+00004939:		sub_22263_VoixOff();
+00004942:		sub_22499_Normal();
+00004944:	}
+00004945:	var8_6684 = "Lexic";
+00004957:	var8_6764 = "PageTheme";
+00004973:	var32_2868 = var32_928+1;
+00004984:	o7_callFunction("BA_LIBST.TOT", "grp WriteChild", 0);
+00005021:	pop(var32_928);
+00005026:}
+
+00005026:sub_5026_EntreDansAid {
+00005031:	sub_22429_Aide();
+00005034:	var8_6684 = "LKTXAI01.VMD";
+00005053:	sub_22344_VoixOffBI();
+00005056:	var32_51320 = var32_48;
+00005063:}
+
+00005063:sub_5063_ChoixSousThe {
+00005068:	sub_22306_StopOff();
+00005071:	sub_10798_LoadInfoGenT();
+00005074:	sub_9614_InitZones2();
+00005077:	sub_10004_BackGround2();
+00005080:	o2_removeHotspot(-1);
+00005084:	sub_7523_AffiPage();
+00005087:	sub_8487_MajMesZones();
+00005090:	sub_8866_MajMicBaffle();
+00005093:	if (var32_1060!=1) {
+00005105:		sub_11297_AccueilSousT();
+00005108:		var32_1060 = 1;
+00005114:	}
+00005116:	o1_keyFunc(-1);
+00005119:	var32_51320 = var32_48;
+00005127:	var32_51324 = 30000;
+00005135:	var32_3092 = -1;
+00005142:	if (var32_732!=1) {
+00005154:		sub_22499_Normal();
+00005156:	}
+00005158:	repeat {
+00005163:		var32_1164 = 0;
+00005170:		var32_64 = 0;
+00005177:		_hotspots->evaluate()(9263) {
+00005177:			set_hotspot_count(4);
+00005177:			set_hotspot_properties(handleMouse=2, duration=8, leaveWinIndex=0, hotspotIndex1=1, hotspotIndex2=0, needRecalc=0)
+00005177:			add_hotspot(0, 130, 9272, 640, 480, 1, 1, 0, 0, 0, 0, 9292);
+00005177:			add_hotspot(1, 194, 160, 9304, 0, 0, 640, 400, 0, 1, 0, 0, 9324);
+00005177:			add_hotspot(2, 194, 160, 9414, 0, 0, 640, 480, 0, 1, 1, 0, 9434);
+00005177:			add_hotspot(3, 11, 0, 0, 0, 0);
+00005177:		}
+00005180:		if (var32_64!=200 && var32_64!=201) {
+00005201:			var32_51320 = var32_48;
+00005208:		} else {
+00005214:			sub_4655_TraiteBarre();
+00005217:			if (var32_1164==253) {
+00005230:				if (var32_732==0) {
+00005242:					var32_732 = 1;
+00005249:					sub_11883_EntreAideSou();
+00005251:				} else {
+00005257:					var32_51320 = var32_48;
+00005265:					var32_732 = 0;
+00005272:					sub_22499_Normal();
+00005275:					var32_51296 = var32_51296-10;
+00005286:					var32_51300 = var32_51300-10;
+00005297:					sub_8866_MajMicBaffle();
+00005299:				}
+00005299:			}
+00005300:		}
+00005301:		if (var32_1164==264 || var32_1164==265) {
+00005322:			if (var32_732==1) {
+00005334:				switch (var32_1164) {
+00005334:				case 264:
+00005347:					var8_6684 = "LKPXAI07";
+00005361:					break;
+00005361:				case 265:
+00005371:					var8_6684 = "LKPXAI06";
+00005385:					break;
+00005385:				}
+00005387:				sub_22344_VoixOffBI();
+00005389:			} else {
+00005395:				switch (var32_1164) {
+00005395:				case 264:
+00005408:					var32_51312 = var32_51312-1;
+00005418:					break;
+00005418:				case 265:
+00005428:					var32_51312 = var32_51312+1;
+00005438:					break;
+00005438:				}
+00005440:				o2_removeHotspot(-1);
+00005444:				var32_3092 = -1;
+00005451:				sub_7523_AffiPage();
+00005454:				sub_8487_MajMesZones();
+00005457:				var32_51296 = 0;
+00005464:				var32_51300 = 0;
+00005471:				sub_8866_MajMicBaffle();
+00005473:			}
+00005473:		}
+00005474:	} until (var32_1164==255);
+00005484:	sub_22536_Wait();
+00005487:	var32_51300 = 0;
+00005494:	var32_51296 = 0;
+00005501:	var8_5084 = "RECORD.VMD";
+00005518:	o5_deleteFile((&var8_5084));
+00005524:	if (var32_852==82) {
+00005536:		var32_852 = 81;
+00005543:		var32_1164 = 0;
+00005549:	}
+00005550:}
+
+00005550:sub_5550_InMyZones2 {
+00005555:	if (var32_64!=0) {
+00005567:		var32_51320 = var32_48;
+00005575:		var32_1164 = var32_64;
+00005583:		switch (var32_1164) {
+00005583:		case 1:
+00005595:			if (var32_732==1) {
+00005607:				var8_6684 = "LKPXAI04.VMD";
+00005626:				sub_22263_VoixOff();
+00005628:			} else {
+00005634:				var8_6684 = (&var8_9084);
+00005642:				sub_22263_VoixOff();
+00005644:			}
+00005644:			break;
+00005644:		case 2:
+00005644:		case 3:
+00005644:		case 4:
+00005644:		case 5:
+00005662:			if (var32_732==1) {
+00005674:				var8_6684 = "LKPXAI05.VMD";
+00005693:				sub_22263_VoixOff();
+00005695:			} else {
+00005701:				o7_callFunction("BA_LIB", "cur Clic", 0);
+00005726:				o1_playSound(14, 1, 0);
+00005736:				push(var32_1160, 4);
+00005743:				if ((var32_1164-1)!=var32_51292) {
+00005761:					var32_1160 = 72+(var32_1164-2)*72;
+00005780:					o1_copySprite(82, 101, 420, var32_1160, 102, 73, 538, var32_1160, 1);
+00005809:					var32_1160 = 72+(var32_51292-1)*72;
+00005828:					o1_copySprite(82, 101, 538, var32_1160, 102, 73, 538, var32_1160, 1);
+00005856:				}
+00005858:				pop(var32_1160);
+00005864:				o2_removeHotspot(-1);
+00005868:				o1_keyFunc(100);
+00005871:				o7_callFunction("BA_LIB.TOT", "lib relache", 0);
+00005903:				o7_callFunction("BA_LIB", "cur Normal", 0);
+00005930:				var32_1160 = 72+(var32_1164-2)*72;
+00005949:				o1_copySprite(82, 101, 312, var32_1160, 102, 73, 546, var32_1160, 1);
+00005978:				if ((var32_1164-1)!=var32_51292) {
+00005996:					var32_51292 = var32_1164-1;
+00006007:					var32_51312 = 1;
+00006014:					var32_51300 = 0;
+00006021:					var32_51296 = 0;
+00006028:					if (var32_3092!=-1) {
+00006040:						push(var32_948, 4);
+00006047:						var32_948 = var32_3092-1;
+00006058:						o1_copySprite(80, 101, var32_3924[{var32_948} of 30][{0} of 5]+1-10, var32_3924[{var32_948} of 30][{1} of 5]+1-10, 121, 161, var32_3924[{var32_948} of 30][{0} of 5]+1-10, var32_3924[{var32_948} of 30][{1} of 5]+1-10, 0);
+00006153:						pop(var32_948);
+00006159:						var32_3092 = -1;
+00006165:					}
+00006167:					sub_7523_AffiPage();
+00006170:					sub_8866_MajMicBaffle();
+00006173:					var8_6684 = (&var8_9084[{var32_1164-1} of 20]);
+00006190:					sub_8487_MajMesZones();
+00006193:					o1_keyFunc(1);
+00006196:					sub_22263_VoixOff();
+00006198:				} else {
+00006204:					var8_6684 = (&var8_9084[{var32_1164-1} of 20]);
+00006221:					sub_22263_VoixOff();
+00006223:				}
+00006224:				o1_keyFunc(1);
+00006226:			}
+00006226:			break;
+00006226:		case 6:
+00006226:		case 7:
+00006226:		case 8:
+00006226:		case 9:
+00006226:		case 10:
+00006226:		case 11:
+00006250:			if (var32_732==1) {
+00006262:				var8_6684 = "LKPXAI03.VMD";
+00006281:				sub_22263_VoixOff();
+00006283:			} else {
+00006289:				if (var32_3092!=-1 && var32_3092!=var32_1164) {
+00006309:					push(var32_948, 4);
+00006316:					var32_948 = var32_3092-1;
+00006327:					o1_copySprite(80, 101, var32_3924[{var32_948} of 30][{0} of 5]+1-10, var32_3924[{var32_948} of 30][{1} of 5]+1-10, 121, 161, var32_3924[{var32_948} of 30][{0} of 5]+1-10, var32_3924[{var32_948} of 30][{1} of 5]+1-10, 0);
+00006422:					o7_loadImage(#34212->{var32_3092-6}->#(&var8_160), 101, 1, 1, var32_3924[{var32_948} of 30][{2} of 5]-2, var32_3924[{var32_948} of 30][{3} of 5]-2, var32_3924[{var32_948} of 30][{0} of 5]+1, var32_3924[{var32_948} of 30][{1} of 5]+1, 1);
+00006523:					pop(var32_948);
+00006528:				}
+00006530:				var32_3092 = var32_1164;
+00006538:				push(var32_948, 4);
+00006545:				var32_948 = var32_1164-1;
+00006556:				o1_copySprite(82, 101, 180, 0, 121, 161, var32_3924[{var32_948} of 30][{0} of 5]+1-10, var32_3924[{var32_948} of 30][{1} of 5]+1-10, 1);
+00006617:				o7_loadImage(#34212->{var32_1164-6}->#(&var8_160), 101, 1, 1, var32_3924[{var32_948} of 30][{2} of 5]-2, var32_3924[{var32_948} of 30][{3} of 5]-2, var32_3924[{var32_948} of 30][{0} of 5]+1, var32_3924[{var32_948} of 30][{1} of 5]+1, 1);
+00006718:				pop(var32_948);
+00006724:				var32_51300 = 1;
+00006731:				sub_8866_MajMicBaffle();
+00006734:				o1_keyFunc(1);
+00006737:				var8_6684 = #34212->{var32_1164-6}->#(&var8_80);
+00006760:				sub_22263_VoixOff();
+00006762:			}
+00006762:			break;
+00006762:		case 12:
+00006771:			if (var32_732==1) {
+00006783:				var8_6684 = "LKPXAI01.VMD";
+00006802:				sub_22263_VoixOff();
+00006804:			} else {
+00006810:				o7_callFunction("BA_LIB", "cur Clic", 0);
+00006835:				o1_playSound(14, 1, 0);
+00006845:				o1_copySprite(80, 101, 2, 143, 76, 92, 2, 143, 1);
+00006873:				o1_copySprite(82, 101, 100+2, 143-100, 76, 91, 2, 143, 1);
+00006906:				o1_keyFunc(100);
+00006909:				o7_callFunction("BA_LIB.TOT", "lib relache", 0);
+00006941:				o7_callFunction("BA_LIB", "cur Normal", 0);
+00006968:				o1_copySprite(82, 101, 100+2, 143, 76, 91, 2, 143, 1);
+00006998:				sub_10356_Record();
+00007001:				var32_51296 = 1;
+00007008:				sub_8866_MajMicBaffle();
+00007010:			}
+00007010:			break;
+00007010:		case 13:
+00007019:			if (var32_732==1) {
+00007031:				var8_6684 = "LKPXAI02.VMD";
+00007050:				sub_22263_VoixOff();
+00007052:			} else {
+00007058:				o1_playSound(14, 1, 0);
+00007068:				o7_callFunction("BA_LIB", "cur Clic", 0);
+00007093:				o1_copySprite(80, 101, 3, 237, 74+2, 98, 3, 237, 1);
+00007124:				o1_copySprite(82, 101, 100, 237+109, 74, 98, 1, 237, 1);
+00007154:				o1_keyFunc(100);
+00007157:				o7_callFunction("BA_LIB.TOT", "lib relache", 0);
+00007189:				o7_callFunction("BA_LIB", "cur Normal", 0);
+00007216:				o1_copySprite(82, 101, 100+3, 237, 74, 98, 3, 237, 1);
+00007246:				o1_keyFunc(1);
+00007249:				var8_5084 = "RECORD.VMD";
+00007266:				var8_6684 = (&var8_5084);
+00007274:				sub_22263_VoixOff();
+00007276:			}
+00007276:			break;
+00007276:		default:
+00007283:			o7_displayWarning("", "choix des sous themes", "", "pb de num de zones incohrent", "");
+00007349:			break;
+00007349:		}
+00007349:	} else {
+00007355:		if (var32_68<0) {
+00007367:			var32_1164 = 0-var32_68;
+00007378:			if (var32_1164>=6 && var32_1164<=11) {
+00007397:				if (var32_732==1) {
+00007409:					sub_22429_Aide();
+00007411:				} else {
+00007417:					o7_callFunction("BA_LIB", "cur Ecoute", 0);
+00007443:				}
+00007443:			}
+00007444:		} else {
+00007450:			var32_1164 = var32_68;
+00007458:			if (var32_1164>=6 && var32_1164<=11) {
+00007477:				if (var32_732==1) {
+00007489:					sub_22429_Aide();
+00007491:				} else {
+00007497:					sub_22499_Normal();
+00007499:				}
+00007499:			}
+00007500:		}
+00007501:		var32_1164 = 0;
+00007507:	}
+00007508:	if (var32_732==1) {
+00007520:		sub_22607_CurON();
+00007522:	}
+00007523:}
+
+00007523:sub_7523_AffiPage {
+00007528:	push(var32_928, 4);
+00007528:	push(var32_944, 4);
+00007528:	push(var32_948, 4);
+00007543:	var32_928 = var32_51288;
+00007551:	o7_intToString(var32_928, var8_5084);
+00007559:	var8_5164 = (&var8_5084)+";";
+00007571:	var32_928 = var32_51292;
+00007579:	o7_intToString(var32_928, var8_5084);
+00007587:	var8_5084 = (&var8_5084)+";";
+00007599:	var8_5164 = (&var8_5164)+(&var8_5084);
+00007611:	var32_928 = var32_51312;
+00007619:	o7_intToString(var32_928, var8_5084);
+00007627:	var8_5084 = (&var8_5084)+";";
+00007639:	var8_5164 = (&var8_5164)+(&var8_5084);
+00007651:	o7_findDatabaseRecord("LexBase", "LEXIC", (&var8_5164));
+00007675:	o7_checkAnyDatabaseRecordFound("LexBase", "LEXIC", #49636#);
+00007700:	var32_928 = 1;
+00007707:	while (var32_928<=6) {
+00007719:		var32_948 = var32_928+4;
+00007730:		o1_copySprite(80, 101, var32_3924[{var32_948} of 30][{0} of 5]+1-10, var32_3924[{var32_948} of 30][{1} of 5]+1-10, 121, 161, var32_3924[{var32_948} of 30][{0} of 5]+1-10, var32_3924[{var32_948} of 30][{1} of 5]+1-10, 0);
+00007825:		var32_928 = var32_928+1;
+00007835:	}
+00007836:	var32_928 = 0;
+00007843:	while (var32_49636==0 && var32_928<6) {
+00007862:		o7_getDatabaseRecordValue("LexBASE", "LEXIC", "NumVignP", var32_944);
+00007896:		o7_getDatabaseRecordValue("LexBASE", "LEXIC", "Nom", var8_7484);
+00007925:		var8_#34212->{var32_944-1}->#160 = (&var8_7484)+".LBM";
+00007955:		var8_#34212->{var32_944-1}->#80 = (&var8_7484)+".VMD";
+00007985:		var32_948 = var32_944+4;
+00007996:		o7_loadImage(#34212->{var32_944-1}->#(&var8_160), 101, 1, 1, var32_3924[{var32_948} of 30][{2} of 5]-2, var32_3924[{var32_948} of 30][{3} of 5]-2, var32_3924[{var32_948} of 30][{0} of 5]+1, var32_3924[{var32_948} of 30][{1} of 5]+1, 1);
+00008097:		o2_addHotspot(var32_3924[{var32_948} of 30][{4} of 5], var32_3924[{var32_948} of 30][{0} of 5], var32_3924[{var32_948} of 30][{1} of 5], var32_3924[{var32_948} of 30][{2} of 5], var32_3924[{var32_948} of 30][{3} of 5], 129, 0);
+00008174:		var32_928 = var32_928+1;
+00008185:		o7_findNextDabaseRecord("LexBase", "LEXIC");
+00008205:		o7_checkAnyDatabaseRecordFound("LexBASE", "LEXIC", #49636#);
+00008229:	}
+00008230:	var32_928 = var32_51288;
+00008238:	o7_intToString(var32_928, var8_5084);
+00008246:	var8_5164 = (&var8_5084)+";";
+00008258:	var32_928 = var32_51292;
+00008266:	o7_intToString(var32_928, var8_5084);
+00008274:	var8_5084 = (&var8_5084)+";";
+00008286:	var8_5164 = (&var8_5164)+(&var8_5084);
+00008298:	var32_928 = var32_51312+1;
+00008309:	o7_intToString(var32_928, var8_5084);
+00008317:	var8_5084 = (&var8_5084)+";";
+00008329:	var8_5164 = (&var8_5164)+(&var8_5084);
+00008341:	o7_findDatabaseRecord("LexBase", "LEXIC", (&var8_5164));
+00008365:	o7_checkAnyDatabaseRecordFound("LexBase", "LEXIC", #49636#);
+00008390:	if (var32_49636==0 && var32_852!=83) {
+00008409:		var8_6205 = 49;
+00008416:	} else {
+00008422:		var8_6205 = 48;
+00008429:	}
+00008430:	if (var32_51312>1 && var32_852!=83) {
+00008449:		var8_6204 = 49;
+00008456:	} else {
+00008462:		var8_6204 = 48;
+00008469:	}
+00008470:	sub_21487_ICO_MajIcone();
+00008473:	sub_21531_ICO_AfficheI();
+00008476:	pop(var32_948);
+00008476:	pop(var32_944);
+00008476:	pop(var32_928);
+00008487:}
+
+00008487:sub_8487_MajMesZones {
+00008492:	push(var32_928, 4);
+00008499:	var32_928 = 0;
+00008506:	o2_addHotspot(var32_3924[{var32_928} of 30][{4} of 5], var32_3924[{var32_928} of 30][{0} of 5], var32_3924[{var32_928} of 30][{1} of 5], var32_3924[{var32_928} of 30][{2} of 5], var32_3924[{var32_928} of 30][{3} of 5], 129, 0);
+00008583:	push(var32_1160, 4);
+00008590:	var32_928 = 1;
+00008597:	while (var32_928<=4) {
+00008609:		if (var32_852!=83) {
+00008621:			var32_1160 = var32_928*72;
+00008632:			if (var32_928==var32_51292) {
+00008645:				o1_copySprite(82, 101, 312, var32_1160, 102, 73, 546, var32_1160, 1);
+00008673:			} else {
+00008679:				o2_addHotspot(var32_3924[{var32_928} of 30][{4} of 5], var32_3924[{var32_928} of 30][{0} of 5], var32_3924[{var32_928} of 30][{1} of 5], var32_3924[{var32_928} of 30][{2} of 5], var32_3924[{var32_928} of 30][{3} of 5], 129, 0);
+00008756:				o1_copySprite(82, 101, 538, var32_1160, 102, 72, 538, var32_1160, 1);
+00008784:			}
+00008784:		} else {
+00008790:			var32_1160 = 72+(var32_928-1)*72;
+00008809:			o1_copySprite(82, 101, 312, var32_1160, 91, 72, 538+4, var32_1160, 1);
+00008840:		}
+00008841:		var32_928 = var32_928+1;
+00008851:	}
+00008852:	pop(var32_1160);
+00008858:	sub_8866_MajMicBaffle();
+00008861:	pop(var32_928);
+00008866:}
+
+00008866:sub_8866_MajMicBaffle {
+00008871:	push(var32_928, 4);
+00008878:	var32_928 = 11;
+00008885:	if (var32_51300==1 || var32_51300>=10) {
+00008904:		o2_addHotspot(var32_3924[{var32_928} of 30][{4} of 5], var32_3924[{var32_928} of 30][{0} of 5], var32_3924[{var32_928} of 30][{1} of 5], var32_3924[{var32_928} of 30][{2} of 5], var32_3924[{var32_928} of 30][{3} of 5], 129, 0);
+00008981:		o1_copySprite(82, 101, 100+2, 143, 76, 91, 2, 143, 1);
+00009010:	} else {
+00009016:		gob_3003();
+00009021:		o2_removeHotspot(var32_3924[{var32_928} of 30][{4} of 5]);
+00009036:		o1_copySprite(82, 101, 2, 143, 76, 91, 2, 143, 1);
+00009063:		gob_3002();
+00009067:	}
+00009068:	var32_928 = 12;
+00009075:	if (var32_51296==1 || var32_51296>=10) {
+00009094:		o2_addHotspot(var32_3924[{var32_928} of 30][{4} of 5], var32_3924[{var32_928} of 30][{0} of 5], var32_3924[{var32_928} of 30][{1} of 5], var32_3924[{var32_928} of 30][{2} of 5], var32_3924[{var32_928} of 30][{3} of 5], 129, 0);
+00009171:		o1_copySprite(82, 101, 100+3, 237, 74, 98, 3, 237, 1);
+00009200:	} else {
+00009206:		gob_3003();
+00009211:		o2_removeHotspot(var32_3924[{var32_928} of 30][{4} of 5]);
+00009226:		o1_copySprite(82, 101, 3, 237, 74, 98, 3, 237, 1);
+00009253:		gob_3002();
+00009257:	}
+00009258:	pop(var32_928);
+00009263:}
+
+00009490:sub_9490_NoAction2 {
+00009495:	o1_keyFunc(-1);
+00009498:	if (var32_212>0) {
+00009510:		var32_51320 = var32_48;
+00009517:	} else {
+00009523:		var32_1140 = var32_48-var32_51320;
+00009535:		if (var32_1140>var32_51324) {
+00009548:			if (var32_732==1) {
+00009560:				var8_4524 = "LKTXAI02";
+00009574:			} else {
+00009580:				var8_4524 = "LKTXHZ01";
+00009594:			}
+00009595:			var8_6684 = (&var8_4524);
+00009603:			sub_22263_VoixOff();
+00009606:			var32_51320 = var32_48;
+00009613:		}
+00009614:	}
+00009614:}
+
+00009614:sub_9614_InitZones2 {
+00009619:	push(var32_928, 4);
+00009619:	push(var32_944, 4);
+00009630:	o2_removeHotspot(-1);
+00009634:	var32_928 = 0;
+00009641:	while (var32_928<13) {
+00009653:		o7_intToString(var32_928, var8_5084);
+00009661:		var8_5084 = "L;1;2;"+(&var8_5084);
+00009678:		o7_findDatabaseRecord("LexBase", "TABZONE", (&var8_5084));
+00009704:		o7_checkAnyDatabaseRecordFound("LexBase", "TABZONE", #49636#);
+00009731:		if (var32_49636==0) {
+00009743:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "X", var32_2920);
+00009772:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "Y", var32_2924);
+00009801:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "L", var32_2928);
+00009830:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "H", var32_2932);
+00009859:			o7_getDatabaseRecordValue("LexBASE", "TABZONE", "NUMZONE", var32_2936);
+00009894:			var32_3924[{var32_928} of 30][{0} of 5] = var32_2920;
+00009912:			var32_3924[{var32_928} of 30][{1} of 5] = var32_2924;
+00009930:			var32_3924[{var32_928} of 30][{2} of 5] = var32_2928;
+00009948:			var32_3924[{var32_928} of 30][{3} of 5] = var32_2932;
+00009966:			var32_3924[{var32_928} of 30][{4} of 5] = var32_2936;
+00009983:		}
+00009985:		var32_928 = var32_928+1;
+00009995:	}
+00009996:	pop(var32_944);
+00009996:	pop(var32_928);
+00010004:}
+
+00010004:sub_10004_BackGround2 {
+00010009:	o7_loadImage("LEXIK2.LBM", 101, 0, 0, 640, 480-80, 0, 0, 0);
+00010053:	var32_704 = var32_51288;
+00010061:	o7_intToString(var32_704, var8_5084);
+00010069:	var8_4764 = "LEX_"+(&var8_5084);
+00010084:	var8_4764 = (&var8_4764)+".LBM";
+00010099:	o7_loadImage((&var8_4764), 82, 0, 0, 640, 480, 0, 0, 1);
+00010131:	o1_copySprite(82, 101, 538, 0, 102, 72, 538, 0, 0);
+00010158:	o1_copySprite(101, 80, 0, 0, 640, 400, 0, 0, 0);
+00010186:	o1_copySprite(82, 101, 1, 143, 80, 190, 1, 143, 1);
+00010214:	o7_loadImage("LEX_CERN.LBM", 82, 0, 0, 121, 161, 180, 0, 1);
+00010257:	var8_6684 = "blanc";
+00010269:	var32_2868 = 82;
+00010276:	var32_2872 = 301;
+00010284:	var32_2876 = 161;
+00010292:	var32_2884 = 0;
+00010299:	sub_21157_LibColorieMo();
+00010302:	if (var32_852==83) {
+00010314:		var8_6204 = "000001100";
+00010329:	} else {
+00010335:		var8_6204 = "010001100";
+00010350:	}
+00010351:	sub_21487_ICO_MajIcone();
+00010354:	sub_21531_ICO_AfficheI();
+00010356:}
+
+00010356:sub_10356_Record {
+00010361:	push(var32_1156, 4);
+00010361:	push(var32_1160, 4);
+00010361:	push(var32_952, 4);
+00010361:	push(var32_1140, 4);
+00010361:	push(var32_1144, 4);
+00010384:	sub_22571_Micro();
+00010387:	o1_playSound(6, 1, 0);
+00010397:	o7_loadImage("LK_SONO.TGA", 101, 1, 1, 99-2, 85-2, 0, 0, 1);
+00010443:	push(var8_6204, animDataSize);
+00010450:	var8_6204 = "000000000";
+00010466:	sub_21487_ICO_MajIcone();
+00010469:	sub_21531_ICO_AfficheI();
+00010472:	pop(var8_6204);
+00010478:	var8_5084 = "<ME>TEMP\"+"RECORD.VMD";
+00010507:	o5_deleteFile((&var8_5084));
+00010513:	o5_deleteFile("$$$.VMD");
+00010525:	var32_704 = 16;
+00010532:	gob_5103(0x00B0);
+00010539:	var32_1140 = 0;
+00010546:	var32_1156 = 0;
+00010553:	var32_1160 = 0;
+00010560:	o1_capturePush(var32_1156, var32_1160, 99, 85);
+00010575:	var32_1144 = 8000;
+00010583:	repeat {
+00010588:		var32_1140 = var32_1140+1;
+00010599:		o1_fillRect(101, var32_1156+19, var32_1160+57, (61*var32_1140)/var32_1144, 11, 147);
+00010636:		o1_keyFunc(1);
+00010638:	} until (var32_1140>=var32_1144 || var32_16!=0);
+00010655:	o1_capturePop();
+00010656:	o2_writeData("RECORDDMA", var32_20, -1, 0);
+00010678:	var8_5084 = "RECORD.VMD";
+00010695:	o7_copyFile("$$$.VMD", (&var8_5084));
+00010711:	o5_deleteFile("$$$.VMD");
+00010723:	o1_copySprite(80, 101, 0, 0, 99, 85, 0, 0, 0);
+00010749:	sub_21487_ICO_MajIcone();
+00010752:	sub_21531_ICO_AfficheI();
+00010755:	sub_22499_Normal();
+00010758:	repeat {
+00010763:		o1_keyFunc(-1);
+00010765:	} until (var32_16==0);
+00010774:	var32_64 = 0;
+00010781:	pop(var32_1144);
+00010781:	pop(var32_1140);
+00010781:	pop(var32_952);
+00010781:	pop(var32_1160);
+00010781:	pop(var32_1156);
+00010798:}
+
+00010798:sub_10798_LoadInfoGenT {
+00010803:	push(var32_928, 4);
+00010803:	push(var32_944, 4);
+00010814:	var32_928 = var32_51288;
+00010822:	o7_intToString(var32_928, var8_5084);
+00010830:	var8_5164 = (&var8_5084)+";0;0";
+00010845:	o7_findDatabaseRecord("LexBase", "LEXIC", (&var8_5164));
+00010869:	o7_checkAnyDatabaseRecordFound("LexBase", "LEXIC", #49636#);
+00010894:	if (var32_49636==0) {
+00010906:		o7_getDatabaseRecordValue("LexBASE", "LEXIC", "Nom", var8_5084);
+00010935:		var8_9084 = (&var8_5084);
+00010942:	} else {
+00010948:		o7_displayWarning("Table", "cl non trouve : ", (&var8_5164), "VMD titre MODULE va manquer", "");
+00011015:	}
+00011016:	var32_928 = 1;
+00011023:	while (var32_928<=4) {
+00011035:		var32_944 = var32_51288;
+00011043:		o7_intToString(var32_944, var8_5084);
+00011051:		var8_5164 = (&var8_5084)+";";
+00011063:		o7_intToString(var32_928, var8_5084);
+00011071:		var8_5084 = (&var8_5084)+";0";
+00011084:		var8_5084 = (&var8_5164)+(&var8_5084);
+00011096:		o7_findDatabaseRecord("LexBase", "LEXIC", (&var8_5084));
+00011120:		o7_checkAnyDatabaseRecordFound("LexBase", "LEXIC", #49636#);
+00011145:		if (var32_49636==0) {
+00011157:			o7_getDatabaseRecordValue("LexBase", "LEXIC", "Nom", var8_5084);
+00011186:			var8_9084[{var32_928} of 20] = (&var8_5084);
+00011199:		} else {
+00011205:			o7_displayWarning("Table", "cl non trouve : ", (&var8_5084), "VMD titre SOUS MODULE va manquer", "");
+00011277:		}
+00011278:		var32_928 = var32_928+1;
+00011288:	}
+00011289:	pop(var32_944);
+00011289:	pop(var32_928);
+00011297:}
+
+00011297:sub_11297_AccueilSousT {
+00011302:	if (var32_852==83) {
+00011314:		sub_11600_AccueilPrede();
+00011316:	} else {
+00011322:		sub_11324_AccueilNorma();
+00011324:	}
+00011324:}
+
+00011324:sub_11324_AccueilNorma {
+00011329:	push(var32_928, 4);
+00011336:	var8_6684 = "Lexic";
+00011348:	var8_6764 = "PageSousTheme";
+00011368:	o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00011404:	var32_928 = var32_2924;
+00011412:	if (var32_928==0 || var32_2920!=0) {
+00011431:		var8_6684 = "LKPXIT01.VMD";
+00011450:		var32_732 = 1;
+00011457:		sub_22429_Aide();
+00011460:		var32_51296 = var32_51296+10;
+00011471:		var32_51300 = var32_51296+10;
+00011482:		sub_8866_MajMicBaffle();
+00011484:	} else {
+00011490:		var8_6684 = "LKPXIT03.VMD";
+00011508:	}
+00011509:	sub_22263_VoixOff();
+00011512:	var8_6684 = "Lexic";
+00011524:	var8_6764 = "PageSousTheme";
+00011544:	var32_2868 = var32_928+1;
+00011555:	o7_callFunction("BA_LIBST.TOT", "grp WriteChild", 0);
+00011592:	sub_22607_CurON();
+00011595:	pop(var32_928);
+00011600:}
+
+00011600:sub_11600_AccueilPrede {
+00011605:	push(var32_928, 4);
+00011612:	var8_6684 = "Lexic";
+00011624:	var8_6764 = "PagePredef";
+00011641:	o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00011677:	var32_928 = var32_2924;
+00011685:	o1_keyFunc(1);
+00011688:	if (var32_928<=0 || var32_2920!=0) {
+00011707:		var32_928 = 0;
+00011714:		var8_6684 = "LKPXIT02.VMD";
+00011733:		var32_732 = 1;
+00011740:		sub_22429_Aide();
+00011743:		var32_51296 = var32_51296+10;
+00011754:		var32_51300 = var32_51300+10;
+00011765:		sub_8866_MajMicBaffle();
+00011768:		sub_22263_VoixOff();
+00011770:	} else {
+00011776:		var8_6684 = "LKPXIT04.VMD";
+00011795:		sub_22263_VoixOff();
+00011798:		sub_22499_Normal();
+00011800:	}
+00011801:	var8_6684 = "Lexic";
+00011813:	var8_6764 = "PagePredef";
+00011830:	var32_2868 = var32_928+1;
+00011841:	o7_callFunction("BA_LIBST.TOT", "grp WriteChild", 0);
+00011878:	pop(var32_928);
+00011883:}
+
+00011883:sub_11883_EntreAideSou {
+00011888:	sub_22429_Aide();
+00011891:	var8_6684 = "LKTXAI01.VMD";
+00011910:	sub_22344_VoixOffBI();
+00011913:	var32_51296 = var32_51296+10;
+00011924:	var32_51300 = var32_51296+10;
+00011935:	sub_8866_MajMicBaffle();
+00011938:	var32_51320 = var32_48;
+00011945:}
+
+00011945:sub_11945_JeuDuLexique {
+00011950:	sub_22536_Wait();
+00011953:	sub_22306_StopOff();
+00011956:	push(var32_856, 4);
+00011963:	var32_856 = var32_852;
+00011971:	var32_852 = 32;
+00011978:	o6_createSprite(72, 640, 400, 0);
+00011987:	o7_loadImage("LEXIK_JE.LBM", 72, 0, 0, 640, 400, 0, 0, 0);
+00012030:	o1_copySprite(72, 101, 0, 0, 640, 400, 0, 0, 0);
+00012057:	o1_palLoad(0, 61);
+00012063:	o2_removeHotspot(-1);
+00012067:	o6_createSprite(73, 360, 1139, 0);
+00012076:	o7_loadImage("vocale.TGA", 73, 0, 0, 360, 791, 0, 0, 0);
+00012117:	o7_loadImage("robot.LBM", 73, 0, 0, 160, 348, 0, 791, 0);
+00012158:	sub_17091_RVConnecter();
+00012161:	if (var32_50904!=1) {
+00012173:		sub_17127_RVDeconnecte();
+00012176:		pop(var32_856);
+00012182:		return;
+00012182:	}
+00012184:	var8_6684 = "lexic";
+00012196:	var8_6764 = "lexic.bnf";
+00012212:	sub_21292_RVChargeGram();
+00012215:	o7_openDatabaseIndex("LexBase", "LEXIC", "KEY2");
+00012242:	sub_15633_InitScreen();
+00012245:	sub_22464_Vide();
+00012248:	o1_keyFunc(1);
+00012251:	var8_21744 = "AT_SAPP";
+00012265:	sub_12588_SpeakPlay();
+00012268:	sub_12555_MetRobot();
+00012271:	sub_16145_AccueilJeu();
+00012274:	var8_21744 = "AT_RX3";
+00012287:	sub_12588_SpeakPlay();
+00012290:	sub_22571_Micro();
+00012293:	var32_1008 = var32_48;
+00012301:	var32_1040 = 12000;
+00012309:	var32_1072 = 0;
+00012316:	var32_2916 = 0;
+00012323:	var32_49716 = 5000+rand(2000);
+00012338:	var32_49720 = var32_48;
+00012346:	var32_33784 = 5000;
+00012354:	var32_33788 = var32_48;
+00012362:	var32_824 = 0;
+00012369:	sub_16989_RVOuvrirMicr();
+00012372:	var32_824 = 1;
+00012379:	var32_51320 = var32_48;
+00012387:	var32_51324 = 18000+rand(5000);
+00012402:	repeat {
+00012407:		var32_1164 = 0;
+00012414:		_hotspots->evaluate()(14173) {
+00012414:			set_hotspot_count(3);
+00012414:			set_hotspot_properties(handleMouse=2, duration=8, leaveWinIndex=0, hotspotIndex1=1, hotspotIndex2=0, needRecalc=0)
+00012414:			add_hotspot(0, 130, 14182, 640, 480, 1, 1, 0, 0, 0, 0, 14202);
+00012414:			add_hotspot(1, 194, 160, 14214, 0, 0, 640, 480, 0, 1, 1, 0, 14234);
+00012414:			add_hotspot(2, 194, 160, 14259, 0, 0, 640, 400, 0, 1, 0, 0, 14279);
+00012414:		}
+00012417:		sub_12959_JeuLexic();
+00012419:	} until (var32_1164==255);
+00012429:	var32_824 = 0;
+00012436:	sub_17040_RVFermerMicr();
+00012439:	var32_1164 = -1;
+00012446:	var32_64 = -1;
+00012453:	var8_6684 = "lexic";
+00012465:	sub_21334_RVLibereGram();
+00012468:	sub_17127_RVDeconnecte();
+00012471:	o7_openDatabaseIndex("LexBase", "LEXIC", "KEY1");
+00012498:	var32_852 = var32_856;
+00012506:	pop(var32_856);
+00012512:	oPlaytoons_freeSprite(73);
+00012515:	oPlaytoons_freeSprite(72);
+00012518:	sub_22536_Wait();
+00012520:}
+
+00012520:sub_12520_EffaceRobot {
+00012525:	o1_copySprite(72, 101, var32_1156, var32_1160, var32_952, var32_860, var32_1156, var32_1160, 0);
+00012555:}
+
+00012555:sub_12555_MetRobot {
+00012560:	o1_copySprite(100, 101, 0, 195, 172, 205, 0, 195, 0);
+00012588:}
+
+00012588:sub_12588_SpeakPlay {
+00012593:	var32_2868 = 0;
+00012600:	var32_2872 = 0;
+00012607:	var32_2876 = 255;
+00012615:	var32_2880 = 1;
+00012622:	var32_2884 = 0;
+00012629:	var32_21728 = 11;
+00012636:	var32_21724 = 1;
+00012643:	var32_21704 = 0;
+00012650:	var32_21708 = 20+58;
+00012660:	var32_21740 = 0;
+00012667:	var32_21712 = 0;
+00012674:	push(var32_1156, 4);
+00012674:	push(var32_1160, 4);
+00012674:	push(var32_952, 4);
+00012674:	push(var32_860, 4);
+00012674:	push(var32_928, 4);
+00012697:	o2_getImdInfo((&var8_21744), var32_1156, var32_1160, var32_928, var32_952, var32_860);
+00012718:	if (var32_1156==0 && var32_1160==0) {
+00012737:		var32_21712 = 1;
+00012744:		var32_21688 = -13;
+00012751:		var32_21692 = 208;
+00012759:		var32_21704 = 0;
+00012766:		var32_21708 = 0;
+00012773:		var32_1156 = var32_21688;
+00012781:		var32_1160 = var32_21692;
+00012789:		if (var32_1160+var32_860>400) {
+00012806:			var32_860 = 400-var32_1160;
+00012817:		}
+00012819:		if (var32_860<140) {
+00012832:			var32_952 = 88;
+00012838:		}
+00012839:	} else {
+00012845:		var32_1156 = var32_1156+var32_21704;
+00012857:		var32_1160 = var32_1160+var32_21708;
+00012869:		if (var32_1160+var32_860>400) {
+00012886:			var32_860 = 400-var32_1160;
+00012897:		}
+00012898:	}
+00012899:	if (var8_21746!=95 && var8_21746!=99) {
+00012920:		var32_952 = 88;
+00012927:		var32_860 = 130;
+00012934:	}
+00012936:	sub_12520_EffaceRobot();
+00012939:	pop(var32_928);
+00012939:	pop(var32_860);
+00012939:	pop(var32_952);
+00012939:	pop(var32_1160);
+00012939:	pop(var32_1156);
+00012957:	sub_17165_JouerVmdCrop();
+00012959:}
+
+00012959:sub_12959_JeuLexic {
+00012964:	switch (var32_1164) {
+00012964:	case 151:
+00012977:		o7_callFunction("BA_LIB.TOT", "grp LancePBSon", 0);
+00013012:		if (var32_2920==153) {
+00013025:			push(var32_948, 4);
+00013032:			var32_948 = var32_48;
+00013040:			var32_824 = 0;
+00013047:			sub_16476_CacheMic();
+00013050:			var32_1156 = 19;
+00013057:			var32_1160 = 48;
+00013064:			o1_copySprite(73, 101, 20, 595, 133, 7, var32_1156, var32_1160, 1);
+00013093:			o1_keyFunc(1);
+00013096:			var8_6684 = "0000000000";
+00013113:			o7_callFunction("BA_LIBST.TOT", "grp LibAttenteDeClic", 0);
+00013156:			var32_1164 = 0;
+00013163:			sub_16648_MetMic();
+00013166:			var32_824 = 1;
+00013173:			var32_33788 = var32_33788+var32_48-var32_948;
+00013189:			var32_49720 = var32_48;
+00013197:			var32_1008 = var32_48;
+00013205:			var32_51320 = var32_48;
+00013213:			pop(var32_948);
+00013218:		}
+00013219:		break;
+00013219:	case 200:
+00013229:		push(var32_848, 4);
+00013236:		if (var32_848!=1) {
+00013248:			sub_22499_Normal();
+00013250:		}
+00013252:		sub_21487_ICO_MajIcone();
+00013255:		sub_21531_ICO_AfficheI();
+00013258:		sub_21579_ICO_Gestion();
+00013261:		if (var32_1164==253) {
+00013274:			sub_14405_AideJeuLexic();
+00013276:		}
+00013278:		pop(var32_848);
+00013284:		if (var32_1164!=255 && var32_12<400) {
+00013305:			sub_22607_CurON();
+00013307:		}
+00013308:		break;
+00013308:	case 201:
+00013318:		sub_22571_Micro();
+00013321:		var32_1164 = 0;
+00013327:		break;
+00013327:	case 999:
+00013337:		sub_15664_interlude();
+00013340:		var32_1164 = 0;
+00013346:		break;
+00013346:	case 150:
+00013356:		var32_704 = var32_49736;
+00013364:		switch (var32_704) {
+00013364:		case 101:
+00013364:		case 117:
+00013379:			var32_952 = (var32_50400*133)/10;
+00013396:			var32_1156 = 19;
+00013403:			var32_1160 = 48;
+00013410:			o1_copySprite(73, 101, 20, 595, 133, 7, var32_1156, var32_1160, 1);
+00013439:			o1_copySprite(73, 101, 20, 718, var32_952, 7, var32_1156, var32_1160, 1);
+00013468:			if (var32_50400>1) {
+00013480:				var32_1008 = var32_48;
+00013487:			}
+00013488:			break;
+00013488:		case 15:
+00013497:			var32_928 = var32_928;
+00013504:			break;
+00013504:		case 16:
+00013513:			push(var32_948, 4);
+00013520:			var32_948 = var32_48;
+00013528:			o1_copySprite(73, 101, 20, 595, 133, 7, 19, 48, 1);
+00013555:			sub_16476_CacheMic();
+00013558:			push(var8_6684, animDataSize);
+00013565:			var8_6684 = "RVMXNA03.VMD";
+00013584:			sub_22344_VoixOffBI();
+00013587:			pop(var8_6684);
+00013593:			sub_16648_MetMic();
+00013596:			o1_keyFunc(-1);
+00013599:			var32_33788 = var32_33788+(var32_48-var32_948);
+00013617:			pop(var32_948);
+00013622:			break;
+00013622:		case 175:
+00013632:			while (var32_212!=-1 && var32_16!=2) {
+00013651:				sub_15186_AnimRobot();
+00013654:				o1_keyFunc(70);
+00013657:				o1_keyFunc(-1);
+00013659:			}
+00013660:			var8_4604 = (&var8_49740);
+00013668:			var32_720 = var32_50320;
+00013676:			sub_16476_CacheMic();
+00013679:			sub_22464_Vide();
+00013682:			if ((&var8_4604)!="") {
+00013694:				o7_findDatabaseRecord("LexBase", "LEXIC", (&var8_4604));
+00013718:				o7_checkAnyDatabaseRecordFound("LexBase", "LEXIC", #49636#);
+00013743:				if (var32_49636!=0) {
+00013755:					o7_displayWarning("erreur lexic", "erreur d'offset", "dans la base de donne", (&var8_4604), "");
+00013822:					var32_1156 = 322;
+00013830:					var32_1160 = 152;
+00013838:					var32_952 = 100;
+00013845:					var32_860 = 138;
+00013853:					o1_copySprite(72, 101, var32_1156, var32_1160, var32_952, var32_860, var32_1156, var32_1160, 0);
+00013884:					var8_21744 = "XXASRVG?.VMD";
+00013903:					var8_21751 = 51+rand(6);
+00013917:					sub_12588_SpeakPlay();
+00013920:					var32_49720 = var32_48;
+00013927:				} else {
+00013933:					var8_4684 = "";
+00013940:					o7_getDatabaseRecordValue("LexBase", "LEXIC", "nom", var8_4684);
+00013969:					var8_6684 = (&var8_4684);
+00013977:					var32_1156 = 322;
+00013985:					var32_1160 = 152;
+00013993:					var32_952 = 100;
+00014000:					var32_860 = 138;
+00014008:					o1_copySprite(72, 101, var32_1156, var32_1160, var32_952, var32_860, var32_1156, var32_1160, 0);
+00014039:					var8_4764 = (&var8_4684)+".LBM";
+00014054:					o7_loadImage((&var8_4764), 101, 0, 0, var32_952, var32_860, var32_1156, var32_1160, 1);
+00014088:					o1_keyFunc(1);
+00014091:					sub_22344_VoixOffBI();
+00014094:					sub_19878_FinishSpeech();
+00014097:					sub_22306_StopOff();
+00014100:					var8_21744 = "XXASRVJ?.VMD";
+00014119:					var8_21751 = 53+rand(5);
+00014133:					sub_12588_SpeakPlay();
+00014136:					var32_49720 = var32_48;
+00014144:					var32_33788 = var32_48;
+00014151:				}
+00014152:				var32_51320 = var32_48;
+00014160:				var32_1008 = var32_48;
+00014167:			}
+00014169:			sub_16648_MetMic();
+00014171:			break;
+00014171:		}
+00014172:		break;
+00014172:	}
+00014173:}
+
+00014405:sub_14405_AideJeuLexic {
+00014410:	push(var32_928, 4);
+00014410:	push(var32_948, 4);
+00014421:	var32_948 = var32_48;
+00014429:	sub_16476_CacheMic();
+00014432:	var8_6684 = "Lexic";
+00014444:	var8_6764 = "AideJeu";
+00014458:	o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00014494:	var32_928 = var32_2924;
+00014502:	if (var32_928<=0 || var32_2920!=0) {
+00014521:		var32_928 = 0;
+00014528:		var8_6684 = "LKRXAI01.VMD";
+00014546:	} else {
+00014552:		var8_6684 = "LKRXAI02.VMD";
+00014570:	}
+00014571:	sub_22637_CurOFF();
+00014574:	sub_22344_VoixOffBI();
+00014577:	var8_6684 = "Lexic";
+00014589:	var8_6764 = "AideJeu";
+00014603:	var32_2868 = var32_928+1;
+00014614:	o7_callFunction("BA_LIBST.TOT", "grp WriteChild", 0);
+00014651:	sub_16648_MetMic();
+00014654:	o1_keyFunc(-1);
+00014657:	var32_33788 = var32_33788+(var32_48-var32_948);
+00014675:	var32_1008 = var32_48;
+00014683:	sub_22607_CurON();
+00014686:	pop(var32_948);
+00014686:	pop(var32_928);
+00014694:}
+
+00014694:sub_14694_DurantLeJeu {
+00014699:	sub_15007_MajProgBarre();
+00014702:	sub_16953_RVBoucleQcm();
+00014705:	o1_keyFunc(-1);
+00014708:	if (var32_12<400) {
+00014721:		sub_15186_AnimRobot();
+00014724:		if ((var32_1040)<(var32_48-var32_1008)) {
+00014745:			if ((var32_48-var32_33788)<(38000-8000)) {
+00014772:				push(var32_948, 4);
+00014779:				var32_948 = var32_48;
+00014787:				sub_16476_CacheMic();
+00014790:				sub_22637_CurOFF();
+00014793:				push(var32_704, 4);
+00014800:				var32_704 = rand(5);
+00014810:				switch (var32_704) {
+00014810:				case 0:
+00014822:					var8_6684 = "atmxna04.VMD";
+00014840:					break;
+00014840:				case 1:
+00014849:					var8_6684 = "ATXXTR01.VMD";
+00014867:					break;
+00014867:				case 2:
+00014876:					var8_6684 = "ATXXTR04.VMD";
+00014894:					break;
+00014894:				case 3:
+00014903:					var8_6684 = "ATXXTR05.VMD";
+00014921:					break;
+00014921:				case 4:
+00014930:					var8_6684 = "ATXXTR06.VMD";
+00014948:					break;
+00014948:				}
+00014950:				pop(var32_704);
+00014956:				sub_22344_VoixOffBI();
+00014959:				sub_22607_CurON();
+00014962:				sub_16648_MetMic();
+00014965:				var32_51320 = var32_48;
+00014973:				var32_1008 = var32_48;
+00014981:				var32_33788 = var32_33788+(var32_48-var32_948);
+00014999:				pop(var32_948);
+00015004:			}
+00015005:		}
+00015006:	}
+00015007:}
+
+00015007:sub_15007_MajProgBarre {
+00015012:	o1_keyFunc(-1);
+00015015:	var32_1156 = 17;
+00015022:	var32_1160 = 65;
+00015029:	var32_952 = 137;
+00015037:	var32_860 = 11;
+00015044:	o1_fillRect(101, var32_1156, var32_1160, var32_952, var32_860, 0);
+00015066:	var32_720 = var32_48-var32_33788;
+00015078:	var32_948 = 38000;
+00015088:	var32_952 = (var32_952*var32_720)/var32_948;
+00015106:	if (var32_952>137) {
+00015119:		var32_952 = 137;
+00015126:	}
+00015128:	o1_palLoad(0, 61);
+00015134:	o1_fillRect(101, var32_1156, var32_1160, var32_952, var32_860, 149);
+00015157:	if (var32_720>var32_948) {
+00015170:		var32_1164 = 999;
+00015178:		var32_64 = 999;
+00015185:	}
+00015186:}
+
+00015186:sub_15186_AnimRobot {
+00015191:	o1_keyFunc(-1);
+00015194:	if ((var32_48-var32_49720>var32_49716) || var32_49716==-1) {
+00015220:		if (var32_49716==-1) {
+00015232:			var32_720 = 2;
+00015239:			var32_2868 = var32_720;
+00015247:			sub_22177_JouerVmdImag();
+00015250:			o1_copySprite(16, 101, 0, 0, #21688->{var32_720}->#var32_8, #21688->{var32_720}->#var32_12, #21688->{var32_720}->#var32_0, #21688->{var32_720}->#var32_4+20+58, 1);
+00015333:			if (#21688->{var32_720}->#var32_32>=#21688->{var32_720}->#var32_28) {
+00015370:				var32_2868 = var32_720;
+00015378:				sub_22221_FinVmdImage();
+00015381:				var32_49716 = 4000+rand(2000);
+00015396:				var32_49720 = var32_48;
+00015403:			}
+00015404:		} else {
+00015410:			if (rand(100)<51) {
+00015424:				var32_720 = 2;
+00015431:				var32_2868 = var32_720;
+00015439:				var32_2872 = -1;
+00015446:				var32_2876 = -1;
+00015453:				var8_#21688->{var32_720}->#56 = "AT_RV1";
+00015478:				var32_#21688->{var32_720}->#40 = 16;
+00015497:				var32_#21688->{var32_720}->#36 = 2;
+00015516:				var32_#21688->{var32_720}->#52 = 2;
+00015535:				sub_22134_InitVmdImage();
+00015538:				o1_copySprite(16, 101, 0, 0, #21688->{var32_720}->#var32_8, #21688->{var32_720}->#var32_12, #21688->{var32_720}->#var32_0, #21688->{var32_720}->#var32_4+20+58, 1);
+00015621:				var32_49716 = -1;
+00015627:			}
+00015628:		}
+00015628:	} else {
+00015628:	}
+00015633:}
+
+00015633:sub_15633_InitScreen {
+00015638:	o1_copySprite(73, 101, 181, 1, 178, 121, 0, 0, 1);
+00015664:}
+
+00015664:sub_15664_interlude {
+00015669:	var32_824 = 0;
+00015676:	sub_16476_CacheMic();
+00015679:	sub_22464_Vide();
+00015682:	var32_1156 = 19;
+00015689:	var32_1160 = 48;
+00015696:	o1_copySprite(73, 101, 20, 595, 133, 7, var32_1156, var32_1160, 1);
+00015725:	o1_keyFunc(1);
+00015728:	push(var32_928, 4);
+00015735:	var32_928 = 0;
+00015742:	repeat {
+00015747:		if (rand(2)) {
+00015758:			var8_21744 = "XXASRVG?.VMD";
+00015777:			var8_21751 = 51+(rand(6));
+00015792:		} else {
+00015798:			var8_21744 = "XASNAXX?.VMD";
+00015817:			var8_21751 = 50+(rand(6));
+00015832:		}
+00015833:		var32_928 = var32_928+1;
+00015843:	} until (((&var8_4924)!=(&var8_21744)) || (var32_928>20));
+00015864:	pop(var32_928);
+00015870:	var8_4924 = (&var8_21744);
+00015878:	var32_2916 = 0;
+00015885:	sub_12588_SpeakPlay();
+00015888:	o1_keyFunc(800);
+00015891:	var32_1072 = var32_1072+1;
+00015902:	switch (var32_1072) {
+00015902:	case 1:
+00015914:		var8_6684 = "LKRXNA01";
+00015928:		break;
+00015928:	case 2:
+00015937:		var8_6684 = "ATXXTR02";
+00015951:		break;
+00015951:	case 3:
+00015960:		var8_6684 = "ATXXTR03";
+00015975:		var32_1072 = 0;
+00015981:		break;
+00015981:	default:
+00015988:		var32_1072 = 0;
+00015994:		break;
+00015994:	}
+00015995:	if (rand(100)<81) {
+00016009:		sub_22344_VoixOffBI();
+00016011:	}
+00016013:	o1_keyFunc(-1);
+00016016:	var32_1156 = 17;
+00016023:	var32_1160 = 65;
+00016030:	var32_952 = 137;
+00016038:	var32_860 = 11;
+00016045:	o1_playSound(13, 1, 0);
+00016055:	repeat {
+00016060:		o1_fillRect(101, var32_1156+var32_952, var32_1160, 137-var32_952, var32_860, 0);
+00016090:		o1_keyFunc(6);
+00016093:		var32_952 = var32_952-1;
+00016103:	} until (var32_952<=-1);
+00016112:	sub_16648_MetMic();
+00016115:	var32_824 = 1;
+00016122:	var32_33788 = var32_48;
+00016130:	var32_1008 = var32_48;
+00016138:	var32_51320 = var32_48;
+00016145:}
+
+00016145:sub_16145_AccueilJeu {
+00016150:	push(var32_928, 4);
+00016157:	var8_6684 = "Lexic";
+00016169:	var8_6764 = "AccesJeu";
+00016184:	o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00016220:	var32_928 = var32_2924;
+00016228:	sub_22637_CurOFF();
+00016231:	if (var32_928<=0 || var32_2920!=0) {
+00016250:		var32_928 = 0;
+00016257:		var8_6684 = "LKRXIT01.VMD";
+00016276:		var8_21744 = "XASINTRO.VMD";
+00016294:	} else {
+00016300:		var8_6684 = "LKRXIT02.VMD";
+00016319:		var8_21744 = "XASINTR1.VMD";
+00016338:		var8_21751 = 49+rand(5);
+00016352:		if (var8_21751==52) {
+00016365:			var8_21751 = 50;
+00016372:		}
+00016373:	}
+00016374:	repeat {
+00016379:		o1_keyFunc(-1);
+00016381:	} until (var32_16==0);
+00016390:	sub_22344_VoixOffBI();
+00016393:	sub_12588_SpeakPlay();
+00016396:	var8_6684 = "Lexic";
+00016408:	var8_6764 = "AccesJeu";
+00016423:	var32_2868 = var32_928+1;
+00016434:	o7_callFunction("BA_LIBST.TOT", "grp WriteChild", 0);
+00016471:	pop(var32_928);
+00016476:}
+
+00016476:sub_16476_CacheMic {
+00016481:	sub_17040_RVFermerMicr();
+00016484:	sub_22464_Vide();
+00016487:	o1_copySprite(72, 101, 0, 200, 200, 400, 0, 200, 0);
+00016516:	o1_copySprite(73, 101, 1, 791+175, 78, 100, 10, 186+58, 1);
+00016550:	var32_2868 = 0;
+00016557:	var32_2872 = 0;
+00016564:	var32_2876 = 255;
+00016572:	var32_2880 = 1;
+00016579:	var32_2884 = 0;
+00016586:	var8_21744 = "microdis";
+00016601:	var32_21728 = 11;
+00016608:	var32_21724 = 1;
+00016615:	var32_21704 = 0;
+00016622:	var32_21708 = 20+58;
+00016632:	var32_21740 = 0;
+00016639:	var32_21712 = 0;
+00016646:	sub_17165_JouerVmdCrop();
+00016648:}
+
+00016648:sub_16648_MetMic {
+00016653:	o1_copySprite(72, 101, 0, 200, 200, 400, 0, 200, 0);
+00016682:	o1_copySprite(73, 101, 1, 791+175, 78, 100, 10, 186+58, 1);
+00016716:	var32_2868 = 0;
+00016723:	var32_2872 = 0;
+00016730:	var32_2876 = 255;
+00016738:	var32_2880 = 1;
+00016745:	var32_2884 = 0;
+00016752:	var8_21744 = "microapp";
+00016767:	var32_21728 = 11;
+00016774:	var32_21724 = 1;
+00016781:	var32_21704 = 0;
+00016788:	var32_21708 = 20+58;
+00016798:	var32_21740 = 0;
+00016805:	var32_21712 = 0;
+00016812:	sub_17165_JouerVmdCrop();
+00016815:	o1_keyFunc(1);
+00016818:	sub_16989_RVOuvrirMicr();
+00016821:	sub_22571_Micro();
+00016823:}
+
+00016823:sub_16823_NoActJeu {
+00016828:	o1_keyFunc(-1);
+00016831:	if (var32_212>0) {
+00016843:		var32_51320 = var32_48;
+00016851:		var32_51324 = 15000+rand(5000);
+00016865:	} else {
+00016871:		var32_1140 = var32_48-var32_51320;
+00016883:		if (var32_1140>var32_51324 && rand(2)) {
+00016902:			sub_16476_CacheMic();
+00016905:			sub_22464_Vide();
+00016908:			var8_6684 = "LKRXNA01";
+00016923:			sub_22344_VoixOffBI();
+00016926:			var32_1008 = var32_48;
+00016934:			var32_51320 = var32_48;
+00016942:			var32_49720 = var32_48;
+00016950:			sub_16648_MetMic();
+00016952:		}
+00016953:	}
+00016953:}
+
+00016953:sub_16953_RVBoucleQcm {
+00016958:	o7_callFunction("BA_LIB", "lib RVBoucleQcm", 0);
+00016989:}
+
+00016989:sub_16989_RVOuvrirMicr {
+00016994:	if (var32_16384==0) {
+00017006:		o7_callFunction("BA_LIB", "lib RVOuvrirMicro", 0);
+00017039:	}
+00017040:}
+
+00017040:sub_17040_RVFermerMicr {
+00017045:	if (var32_16384==0) {
+00017057:		o7_callFunction("BA_LIB", "lib RVFermerMicro", 0);
+00017090:	}
+00017091:}
+
+00017091:sub_17091_RVConnecter {
+00017096:	o7_callFunction("BA_LIB", "lib RVConnecter", 0);
+00017127:}
+
+00017127:sub_17127_RVDeconnecte {
+00017132:	o7_callFunction("BA_LIB", "lib RVDeconnecter", 0);
+00017165:}
+
+00017165:sub_17165_JouerVmdCrop {
+00017170:	push(var8_4524, animDataSize);
+00017170:	push(var8_4684, animDataSize);
+00017181:	push(var32_1144, 4);
+00017188:	push(var8_6684, animDataSize);
+00017195:	var8_6684 = #21688->{var32_2868}->#(&var8_56);
+00017215:	o7_callFunction("BA_LIB", "grp CheckName", 0);
+00017245:	var8_#21688->{var32_2868}->#56 = (&var8_6684);
+00017265:	pop(var8_6684);
+00017271:	push(var32_724, 4);
+00017278:	push(var32_1140, 4);
+00017285:	push(var32_1156, 4);
+00017285:	push(var32_1160, 4);
+00017296:	var32_724 = var32_2868;
+00017304:	if ((var32_2872!=-1) && (var32_2876!=-1)) {
+00017327:		var32_1140 = 3;
+00017333:	} else {
+00017339:		var32_1140 = 0;
+00017345:	}
+00017346:	var32_1156 = #21688->{var32_724}->#var32_0;
+00017366:	var32_1160 = #21688->{var32_724}->#var32_4;
+00017386:	o2_getImdInfo(#21688->{var32_724}->#(&var8_56), var32_#21688->{var32_724}->#0, var32_#21688->{var32_724}->#4, var32_#21688->{var32_724}->#28, var32_#21688->{var32_724}->#8, var32_#21688->{var32_724}->#12);
+00017479:	if (#21688->{var32_724}->#var32_0==-1) {
+00017503:		o7_displayWarning("Lib Dev", "", "lib JouerVmdTransparent", "Vmd non trouv", #21688->{var32_724}->#(&var8_56));
+00017577:		o7_logString("VMD", #21688->{var32_724}->#(&var8_56));
+00017600:	} else {
+00017606:		var32_#21688->{var32_724}->#0 = #21688->{var32_724}->#var32_0+#21688->{var32_724}->#var32_16;
+00017654:		var32_#21688->{var32_724}->#4 = #21688->{var32_724}->#var32_4+#21688->{var32_724}->#var32_20;
+00017702:		if (#21688->{var32_724}->#var32_24==1) {
+00017726:			var32_#21688->{var32_724}->#0 = var32_1156;
+00017746:			var32_#21688->{var32_724}->#4 = var32_1160;
+00017765:		}
+00017767:		o6_createSprite(92+0, #21688->{var32_724}->#var32_8, #21688->{var32_724}->#var32_12, 0);
+00017808:		o1_copySprite(101, 92, #21688->{var32_724}->#var32_0, #21688->{var32_724}->#var32_4, #21688->{var32_724}->#var32_8, #21688->{var32_724}->#var32_12, 0, 0, 0);
+00017886:		if ((#21688->{var32_724}->#var32_52<=0) || (#21688->{var32_724}->#var32_52>=100)) {
+00017933:			var32_#21688->{var32_724}->#52 = 2;
+00017951:		}
+00017953:		o7_setVolume(#21688->{var32_724}->#var32_52);
+00017971:		o4_playVmdOrMusic(#21688->{var32_724}->#(&var8_56), #21688->{var32_724}->#var32_40, 0, -2, -(10+#21688->{var32_724}->#var32_36), 0, 2048+4096+var32_1140, var32_2872, var32_2876);
+00018056:		if ((#21688->{var32_724}->#var32_4+#21688->{var32_724}->#var32_12)>(480-#17000->{var32_932}->#var32_24)) {
+00018117:			var32_#21688->{var32_724}->#12 = (480-#17000->{var32_932}->#var32_24)-#21688->{var32_724}->#var32_4;
+00018170:		}
+00018172:		if (#21688->{var32_724}->#var8_58!=95 && #21688->{var32_724}->#var8_58!=99) {
+00018217:			var32_#21688->{var32_724}->#8 = 88;
+00018236:			var32_#21688->{var32_724}->#12 = 130;
+00018255:		}
+00018257:		var32_#21688->{var32_724}->#32 = 0;
+00018276:		repeat {
+00018281:			if (var32_2916==1) {
+00018293:				sub_15007_MajProgBarre();
+00018295:			}
+00018297:			o4_playVmdOrMusic(#21688->{var32_724}->#(&var8_56), #21688->{var32_724}->#var32_40, 0, #21688->{var32_724}->#var32_32, #21688->{var32_724}->#var32_32, 0, 2048+4096+var32_1140, var32_2872, var32_2876);
+00018389:			if (#21688->{var32_724}->#var32_36<=3) {
+00018413:				var32_#21688->{var32_724}->#32 = var32_68[{36+#21688->{var32_724}->#var32_36} of 40];
+00018454:				push(var32_1140, 4);
+00018461:				var32_1140 = var32_68[{36+#21688->{var32_724}->#var32_36} of 40];
+00018490:				if (#21688->{var32_724}->#var32_32<#21688->{var32_724}->#var32_28 && var32_1140>#21688->{var32_724}->#var32_28) {
+00018547:					var32_#21688->{var32_724}->#32 = #21688->{var32_724}->#var32_28;
+00018578:				} else {
+00018584:					var32_#21688->{var32_724}->#32 = var32_1140;
+00018603:				}
+00018604:				pop(var32_1140);
+00018609:			} else {
+00018615:				var32_#21688->{var32_724}->#32 = #21688->{var32_724}->#var32_32+1;
+00018649:			}
+00018650:			o1_copySprite(#21688->{var32_724}->#var32_40, 101, 0, 0, #21688->{var32_724}->#var32_8, #21688->{var32_724}->#var32_12, #21688->{var32_724}->#var32_0, #21688->{var32_724}->#var32_4, 1);
+00018741:			o1_animatePalette();
+00018742:			if (var32_2880==0) {
+00018754:				o1_copySprite(92, 101, 0, 0, #21688->{var32_724}->#var32_8, #21688->{var32_724}->#var32_12, #21688->{var32_724}->#var32_0, #21688->{var32_724}->#var32_4, 0);
+00018831:			} else {
+00018837:				if (#21688->{var32_724}->#var32_32!=#21688->{var32_724}->#var32_28) {
+00018874:					o1_copySprite(92, 101, 0, 0, #21688->{var32_724}->#var32_8, #21688->{var32_724}->#var32_12, #21688->{var32_724}->#var32_0, #21688->{var32_724}->#var32_4, 0);
+00018951:				}
+00018952:			}
+00018952:		} until ((#21688->{var32_724}->#var32_32>=#21688->{var32_724}->#var32_28) || (var32_16!=0 && (var32_2884&1==1)));
+00019009:		if (#21688->{var32_724}->#var32_32<#21688->{var32_724}->#var32_28) {
+00019046:			o1_copySprite(92, 101, 0, 0, #21688->{var32_724}->#var32_8, #21688->{var32_724}->#var32_12, #21688->{var32_724}->#var32_0, #21688->{var32_724}->#var32_4, 0);
+00019123:		}
+00019125:		if (var32_2880==1) {
+00019137:			o1_copySprite(#21688->{var32_724}->#var32_40, 101, 0, 0, #21688->{var32_724}->#var32_8, #21688->{var32_724}->#var32_12, #21688->{var32_724}->#var32_0, #21688->{var32_724}->#var32_4, 1);
+00019227:		}
+00019229:		o4_playVmdOrMusic("", 0, 0, -1, -(10+#21688->{var32_724}->#var32_36), 0, 4096, -1, 0);
+00019278:		if (var32_2884&2==2) {
+00019293:			o4_playVmdOrMusic(#21688->{var32_724}->#(&var8_56), #21688->{var32_724}->#var32_40, 0, #21688->{var32_724}->#var32_28-1, #21688->{var32_724}->#var32_28-1, 0, 1024+2048+var32_1140, var32_2872, var32_2876);
+00019391:			o1_copySprite(#21688->{var32_724}->#var32_40, 101, 0, 0, #21688->{var32_724}->#var32_8, #21688->{var32_724}->#var32_12, #21688->{var32_724}->#var32_0, #21688->{var32_724}->#var32_4, 1);
+00019481:		}
+00019483:		oPlaytoons_freeSprite(92);
+00019486:	}
+00019487:	pop(var32_1160);
+00019487:	pop(var32_1156);
+00019496:	pop(var32_1140);
+00019502:	pop(var32_724);
+00019508:	pop(var32_1144);
+00019514:	pop(var8_4684);
+00019514:	pop(var8_4524);
+00019522:}
+
+00019522:sub_19522_EMPILE_EIN {
+00019527:	o7_callFunction("BA_LIBST.TOT", "lib Empile_EIn", 0);
+00019563:}
+
+00019563:sub_19563_DEPILE_EIN {
+00019568:	o7_callFunction("BA_LIBST.TOT", "lib Depile_EIn", 0);
+00019604:}
+
+00019604:sub_19604_EMPILE_EOUT {
+00019609:	o7_callFunction("BA_LIBST.TOT", "lib Empile_EOut", 0);
+00019646:}
+
+00019646:sub_19646_DEPILE_EOUT {
+00019651:	o7_callFunction("BA_LIBST.TOT", "lib Depile_EOut", 0);
+00019688:}
+
+00019688:sub_19688_LibChoixNive {
+00019693:	o7_callFunction("BA_LIBST.TOT", "grp LibChoixNiveau", 0);
+00019733:}
+
+00019733:sub_19733_LibOuiNon {
+00019738:	o7_callFunction("BA_LIBST.TOT", "grp LibOuiNon", 0);
+00019773:}
+
+00019773:sub_19773_DerouleExo {
+00019778:	o7_callFunction("BA_LIBST.TOT", "grp DerouleExo", 0);
+00019814:}
+
+00019814:sub_19814_LibAdibouAid {
+00019819:	o7_callFunction("BA_LIBST.TOT", "grp LibAdibouAide", 0);
+00019858:}
+
+00019858:sub_19858_BoutonNull {
+00019863:	repeat {
+00019868:		o1_keyFunc(-1);
+00019870:	} until (var32_16==0);
+00019878:}
+
+00019878:sub_19878_FinishSpeech {
+00019883:	o7_callFunction("BA_LIBST.TOT", "grp FinishSpeech", 0);
+00019921:}
+
+00019921:sub_19921_LibAttenteDe {
+00019926:	o7_callFunction("BA_LIBST.TOT", "grp LibAttenteDeClic", 0);
+00019968:}
+
+00019968:sub_19968_Relache {
+00019973:	o7_callFunction("BA_LIBST.TOT", "lib relache", 0);
+00020006:}
+
+00020006:sub_20006_LibStopTimer {
+00020011:	o7_callFunction("BA_LIBST.TOT", "grp LibStopTimer", 0);
+00020049:}
+
+00020049:sub_20049_LibResetTime {
+00020054:	o7_callFunction("BA_LIBST.TOT", "grp LibResetTimer", 0);
+00020093:}
+
+00020093:sub_20093_LibStartTime {
+00020098:	o7_callFunction("BA_LIBST.TOT", "grp LibStartTimer", 0);
+00020137:}
+
+00020137:sub_20137_LibRelanceTi {
+00020142:	o7_callFunction("BA_LIBST.TOT", "grp LibRelanceTimer", 0);
+00020183:}
+
+00020183:sub_20183_LibMajAdibou {
+00020188:	o7_callFunction("BA_LIBST.TOT", "grp LibMajAdibou", 0);
+00020226:}
+
+00020226:sub_20226_LibAdibouRea {
+00020231:	o7_callFunction("BA_LIBST.TOT", "grp LibAdibouRead", 0);
+00020270:}
+
+00020270:sub_20270_AjouteZone {
+00020275:	o7_callFunction("BA_LIBST.TOT", "debug AjouteZoneDebug", 0);
+00020318:}
+
+00020318:sub_20318_AffSystem {
+00020323:	o7_callFunction("BA_LIBST.TOT", "debug AffSystem", 0);
+00020360:}
+
+00020360:sub_20360_LibLireIni {
+00020365:	o7_callFunction("BA_LIBST.TOT", "grp LibLireIni", 0);
+00020401:}
+
+00020401:sub_20401_ReadChild {
+00020406:	o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00020441:}
+
+00020441:sub_20441_WriteChild {
+00020446:	o7_callFunction("BA_LIBST.TOT", "grp WriteChild", 0);
+00020482:}
+
+00020482:sub_20482_LibRecupInfo {
+00020487:	o7_callFunction("BA_LIBST.TOT", "grp LibRecupInfoExo", 0);
+00020528:}
+
+00020528:sub_20528_LibCompteCha {
+00020533:	o7_callFunction("BA_LIBST.TOT", "grp LibCompteChamps", 0);
+00020574:}
+
+00020574:sub_20574_LibInitVigne {
+00020579:	o7_callFunction("BA_LIBST.TOT", "grp LibInitVignette", 0);
+00020620:}
+
+00020620:sub_20620_LibInitVigFr {
+00020625:	o7_callFunction("BA_LIBST.TOT", "grp LibInitVigFromBmp", 0);
+00020668:}
+
+00020668:sub_20668_LibAfficheVi {
+00020673:	o7_callFunction("BA_LIBST.TOT", "grp LibAfficheVignette", 0);
+00020717:}
+
+00020717:sub_20717_LibLICacheSt {
+00020722:	o7_callFunction("BA_LIBST.TOT", "grp LibLICacheStat", 0);
+00020762:}
+
+00020762:sub_20762_LibLICache {
+00020767:	o7_callFunction("BA_LIBST.TOT", "grp LibLICache", 0);
+00020803:}
+
+00020803:sub_20803_LibInitCandl {
+00020808:	o7_callFunction("BA_LIBST.TOT", "grp LibInitCandle", 0);
+00020847:}
+
+00020847:sub_20847_LibStartCand {
+00020852:	o7_callFunction("BA_LIBST.TOT", "grp LibStartCandle", 0);
+00020892:}
+
+00020892:sub_20892_LibUpdateCan {
+00020897:	o7_callFunction("BA_LIBST.TOT", "grp LibUpdateCandle", 0);
+00020938:}
+
+00020938:sub_20938_LibReleaseCa {
+00020943:	o7_callFunction("BA_LIBST.TOT", "grp LibReleaseCandle", 0);
+00020985:}
+
+00020985:sub_20985_MiseEnCurseu {
+00020990:	o7_callFunction("BA_LIBST.TOT", "grp MiseEnCurseur", 0);
+00021029:}
+
+00021029:sub_21029_MonCurseurNo {
+00021034:	o7_callFunction("BA_LIBST.TOT", "cur MonCurseurNormal", 0);
+00021076:}
+
+00021076:sub_21076_Refresh {
+00021081:	o1_copySprite(101, 100, 0, 0, 640, 480, 0, 0, 0);
+00021108:	o1_keyFunc(1);
+00021110:}
+
+00021110:sub_21110_LbTypeImage2 {
+00021115:	o7_callFunction("BA_LIBST.TOT", "grp LbTypeImage2Size", 0);
+00021157:}
+
+00021157:sub_21157_LibColorieMo {
+00021162:	o7_callFunction("BA_LIBST.TOT", "grp LibColorieMoiCa", 0);
+00021203:}
+
+00021203:sub_21203_LibTrameAide {
+00021208:	o7_callFunction("BA_LIBST.TOT", "grp LibTrameAide", 0);
+00021246:}
+
+00021246:sub_21246_PlayTranspar {
+00021251:	o7_callFunction("BA_LIBST.TOT", "grp PlayTransparent", 0);
+00021292:}
+
+00021292:sub_21292_RVChargeGram {
+00021297:	o7_callFunction("BA_LIB", "lib RVChargeGrammaire", 0);
+00021334:}
+
+00021334:sub_21334_RVLibereGram {
+00021339:	o7_callFunction("BA_LIB", "lib RVLibereGrammaire", 0);
+00021376:}
+
+00021376:sub_21376_AddHisto {
+00021381:	o7_callFunction("BA_LIBST", "grp AddHisto", 0);
+00021411:}
+
+00021411:sub_21411_ReadHisto {
+00021416:	o7_callFunction("BA_LIBST", "grp ReadHisto", 0);
+00021447:}
+
+00021447:sub_21447_Rectangle {
+00021452:	o7_callFunction("BA_LIBST.TOT", "lib Rectangle", 0);
+00021487:}
+
+00021487:sub_21487_ICO_MajIcone {
+00021492:	o7_callFunction("BA_LIBST.TOT", "lib ICO_MajIcones", 0);
+00021531:}
+
+00021531:sub_21531_ICO_AfficheI {
+00021536:	o7_callFunction("BA_LIBST.TOT", "lib ICO_AfficheIcones", 0);
+00021579:}
+
+00021579:sub_21579_ICO_Gestion {
+00021584:	o7_callFunction("BA_LIBST.TOT", "lib ICO_Gestion", 0);
+00021621:}
+
+00021621:sub_21621_ICO_BoucleQc {
+00021626:	o7_callFunction("BA_LIBST.TOT", "lib ICO_BoucleQcm", 0);
+00021665:}
+
+00021665:sub_21665_DecoupeInfo {
+00021670:	o7_callFunction("BA_LIBST.TOT", "lib DecoupeInfo", 0);
+00021707:}
+
+00021707:sub_21707_MelangeChain {
+00021712:	o7_callFunction("BA_LIBST.TOT", "lib MelangeChaine", 0);
+00021751:}
+
+00021751:sub_21751_RotationChai {
+00021756:	o7_callFunction("BA_LIBST.TOT", "lib RotationChaine", 0);
+00021796:}
+
+00021796:sub_21796_AligneChaine {
+00021801:	o7_callFunction("BA_LIBST.TOT", "lib AligneChaineADroite", 0);
+00021846:}
+
+00021846:sub_21846_RetireChar {
+00021851:	o7_callFunction("BA_LIBST.TOT", "lib RetireChar", 0);
+00021887:}
+
+00021887:sub_21887_MinToMaj {
+00021892:	o7_callFunction("BA_LIB", "lib MinToMaj", 0);
+00021920:}
+
+00021920:sub_21920_IParmiN {
+00021925:	o7_callFunction("BA_LIBST.TOT", "lib IParmiN", 0);
+00021958:}
+
+00021958:sub_21958_IParmiNBorne {
+00021963:	o7_callFunction("BA_LIBST.TOT", "lib IParmiNBorne", 0);
+00022001:}
+
+00022001:sub_22001_JouerVmdOpaq {
+00022006:	o7_callFunction("BA_LIBST.TOT", "lib JouerVmdOpaque", 0);
+00022046:}
+
+00022046:sub_22046_JouerVmdTran {
+00022051:	o7_callFunction("BA_LIBST.TOT", "lib JouerVmdTransparent", 0);
+00022096:}
+
+00022096:sub_22096_ApparaitreVm {
+00022101:	o7_callFunction("BA_LIB", "lib ApparaitreVmd", 0);
+00022134:}
+
+00022134:sub_22134_InitVmdImage {
+00022139:	o7_callFunction("BA_LIBST.TOT", "lib InitVmdImage", 0);
+00022177:}
+
+00022177:sub_22177_JouerVmdImag {
+00022182:	o7_callFunction("BA_LIBST.TOT", "lib JouerVmdImage", 0);
+00022221:}
+
+00022221:sub_22221_FinVmdImage {
+00022226:	o7_callFunction("BA_LIBST.TOT", "lib FinVmdImage", 0);
+00022263:}
+
+00022263:sub_22263_VoixOff {
+00022268:	o7_setVolume(2);
+00022273:	o7_callFunction("BA_LIBST.TOT", "lib VoixOff", 0);
+00022306:}
+
+00022306:sub_22306_StopOff {
+00022311:	o7_callFunction("BA_LIBST.TOT", "lib StopOff", 0);
+00022344:}
+
+00022344:sub_22344_VoixOffBI {
+00022349:	o7_setVolume(2);
+00022354:	o7_callFunction("BA_LIBST.TOT", "lib VoixOffBI", 0);
+00022389:}
+
+00022389:sub_22389_VoixOffBN {
+00022394:	o7_callFunction("BA_LIBST.TOT", "lib VoixOffBN", 0);
+00022429:}
+
+00022429:sub_22429_Aide {
+00022434:	o7_callFunction("BA_LIBST.TOT", "cur Aide", 0);
+00022464:}
+
+00022464:sub_22464_Vide {
+00022469:	o7_callFunction("BA_LIBST.TOT", "cur Vide", 0);
+00022499:}
+
+00022499:sub_22499_Normal {
+00022504:	o7_callFunction("BA_LIBST.TOT", "cur Normal", 0);
+00022536:}
+
+00022536:sub_22536_Wait {
+00022541:	o7_callFunction("BA_LIBST.TOT", "cur Wait", 0);
+00022571:}
+
+00022571:sub_22571_Micro {
+00022576:	o7_callFunction("BA_LIBST.TOT", "cur Micro", 0);
+00022607:}
+
+00022607:sub_22607_CurON {
+00022612:	o7_callFunction("BA_LIB", "lib CurON", 0);
+00022637:}
+
+00022637:sub_22637_CurOFF {
+00022642:	o7_callFunction("BA_LIB", "lib CurOFF", 0);
+00022668:}
+
+00022668:sub_22668_LbModule {
+00022673:	o7_callFunction("BA_LIBMO.TOT", "grp LbModule", 0);
+00022707:}
+
+00022707:sub_22707_LanceRegle {
+00022712:	o7_callFunction("BA_LIBMO.TOT", "grp LanceRegle", 0);
+00022748:}
+
+00003553:sub_3553 {
+00003558:	sub_21621_ICO_BoucleQc();
+00003561:	sub_3764_NoAction();
+00003563:}
+
+00003587:sub_3587 {
+00003587:}
+
+00009064:sub_9064 {
+00009064:}
+
+00045945:sub_45945 {
+00045945:}
+
+00045947:sub_45947 {
+00045947:}
+
+00009292:sub_9292 {
+00009297:	sub_21621_ICO_BoucleQc();
+00009300:	sub_9490_NoAction2();
+00009302:}
+
+00009324:sub_9324 {
+00009329:	o1_keyFunc(-1);
+00009332:	var32_51320 = var32_48;
+00009340:	if (rand(100)<30) {
+00009354:		if (var32_732==0) {
+00009366:			var8_6684 = "LKTXHZ01.VMD";
+00009384:		} else {
+00009390:			var8_6684 = "RMXQU01X.VMD";
+00009408:		}
+00009409:		sub_22263_VoixOff();
+00009411:	}
+00009412:}
+
+00009434:sub_9434 {
+00009439:	o1_keyFunc(-1);
+00009442:	var32_51320 = var32_48;
+00009450:	sub_22306_StopOff();
+00009453:	repeat {
+00009458:		o1_keyFunc(-1);
+00009460:	} until (var32_16==0);
+00009468:}
+
+00014202:sub_14202 {
+00014207:	sub_21621_ICO_BoucleQc();
+00014210:	sub_14694_DurantLeJeu();
+00014212:}
+
+00014234:sub_14234 {
+00014239:	sub_22306_StopOff();
+00014242:	repeat {
+00014247:		o1_keyFunc(-1);
+00014249:	} until (var32_16==0);
+00014257:}
+
+00014279:sub_14279 {
+00014284:	repeat {
+00014289:		o1_keyFunc(-1);
+00014291:	} until (var32_16==0);
+00014300:	push(var32_928, 4);
+00014307:	var32_928 = rand(100);
+00014317:	if (var32_928<30) {
+00014329:		sub_17040_RVFermerMicr();
+00014332:		push(var32_948, 4);
+00014339:		var32_948 = var32_48;
+00014347:		sub_22306_StopOff();
+00014350:		var8_6684 = "LKRXHZ01.VMD";
+00014369:		sub_22344_VoixOffBI();
+00014372:		sub_16989_RVOuvrirMicr();
+00014375:		var32_33788 = var32_33788+(var32_48-var32_948);
+00014393:		pop(var32_948);
+00014398:	}
+00014400:	pop(var32_928);
+00014405:}
+

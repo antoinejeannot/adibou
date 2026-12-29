@@ -1,0 +1,13 @@
+--- a/engines/gob/videoplayer.cpp
++++ b/engines/gob/videoplayer.cpp
+@@ -278,7 +278,9 @@
+ 
+ 				if (video->decoder->isPaletted() && video->surface->getBPP() > 1) {
+ 					// The decoder will write into the temporary surface used for high color conversion
+-					video->tmpSurfBppConversion.reset(new Graphics::Surface());
++					// adibou-web patch: SurfaceDeleter frees the pixels too. A plain reset() only deleted
++					// the Surface object, leaking its buffer (640x480 bytes) at every video opened.
++					video->tmpSurfBppConversion = Common::SharedPtr<Graphics::Surface>(new Graphics::Surface(), Graphics::SurfaceDeleter());
+ 					video->tmpSurfBppConversion->create(decodeTarget->getWidth(),
+ 														decodeTarget->getHeight(),
+ 														video->decoder->getPixelFormat());

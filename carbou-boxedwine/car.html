@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conduite</title>
+<body style="background:#102035;color:white;text-align:center">
+<p>Chargement de la voiture…</p>
+<script src="drive.js"></script>
+<script>
+const state=JSON.parse(sessionStorage.getItem('drive'));
+if (!state || state.result) location.replace('./');
+else {
+  const {input}=state;
+  const finish=result=>{
+    state.result=result || [input[7],input[5],input[2],0,0,1,input[1]];
+    sessionStorage.setItem('drive',JSON.stringify(state));
+    location.replace('./');
+  };
+  dispatchEvent(new CustomEvent('carbou-launch',{detail:{input,finish}}));
+}
+</script>
+</body></html>

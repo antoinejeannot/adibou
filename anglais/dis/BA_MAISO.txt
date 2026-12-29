@@ -1,0 +1,1005 @@
+Version (script behaviour): 52
+Version (IM/EX loading): 2
+IM file suffix: 0
+EX file suffix: 0
+Game texts: Read out of language specific files
+Resources: None
+# of variables: 12835 (51340 bytes)
+# of named functions: 148
+AnimDataSize: 20 bytes
+Text center code starts at: 0x0000
+Script code starts at: 0x0080
+-----
+00000128:sub_128_BEGIN {
+00000133:	sub_10326_LbModule();
+00000135:}
+
+00000135:sub_135_InitRegles {
+00000140:	o4_playVmdOrMusic("XBOUPX10", -1, -1, -2, -6, 0, 256, 0, 0);
+00000178:	o4_playVmdOrMusic("XBOUPX11", -1, -1, -2, -6, 0, 256, 0, 0);
+00000216:	o4_playVmdOrMusic("XBOUPX12", -1, -1, -2, -6, 0, 256, 0, 0);
+00000254:	o4_playVmdOrMusic("XBOUPX13", -1, -1, -2, -6, 0, 256, 0, 0);
+00000292:	o4_playVmdOrMusic("XBOUPX14", -1, -1, -2, -6, 0, 256, 0, 0);
+00000330:	o4_playVmdOrMusic("XBOUPX15", -1, -1, -2, -6, 0, 256, 0, 0);
+00000368:	o4_playVmdOrMusic("XBOUPX24", -1, -1, -2, -6, 0, 256, 0, 0);
+00000406:	o4_playVmdOrMusic("XBOUPX25", -1, -1, -2, -6, 0, 256, 0, 0);
+00000444:	o4_playVmdOrMusic("XBOUPX26", -1, -1, -2, -6, 0, 256, 0, 0);
+00000482:	o4_playVmdOrMusic("XBOUPX27", -1, -1, -2, -6, 0, 256, 0, 0);
+00000520:	o4_playVmdOrMusic("XBOUPX28", -1, -1, -2, -6, 0, 256, 0, 0);
+00000558:	o4_playVmdOrMusic("XBOUPX29", -1, -1, -2, -6, 0, 256, 0, 0);
+00000596:	o4_playVmdOrMusic("XBOUPX30", -1, -1, -2, -6, 0, 256, 0, 0);
+00000634:	o4_playVmdOrMusic("XBOUPX31", -1, -1, -2, -6, 0, 256, 0, 0);
+00000672:	o4_playVmdOrMusic("XBOUPI10", -1, -1, -2, -6, 0, 256, 0, 0);
+00000710:	o4_playVmdOrMusic("XBOUPJ10", -1, -1, -2, -6, 0, 256, 0, 0);
+00000748:	o4_playVmdOrMusic("XBOUPK10", -1, -1, -2, -6, 0, 256, 0, 0);
+00000786:	o4_playVmdOrMusic("XBOUPI11", -1, -1, -2, -6, 0, 256, 0, 0);
+00000824:	o4_playVmdOrMusic("XBOUPJ11", -1, -1, -2, -6, 0, 256, 0, 0);
+00000862:	o4_playVmdOrMusic("XBOUPK11", -1, -1, -2, -6, 0, 256, 0, 0);
+00000900:	o4_playVmdOrMusic("XBOUPI12", -1, -1, -2, -6, 0, 256, 0, 0);
+00000938:	o4_playVmdOrMusic("XBOUPJ12", -1, -1, -2, -6, 0, 256, 0, 0);
+00000976:	o4_playVmdOrMusic("XBOUPK12", -1, -1, -2, -6, 0, 256, 0, 0);
+00001014:	o4_playVmdOrMusic("XBOUPX16", -1, -1, -2, -6, 0, 256, 0, 0);
+00001052:	o4_playVmdOrMusic("XBOUPX17", -1, -1, -2, -6, 0, 256, 0, 0);
+00001090:	o4_playVmdOrMusic("XBOUPX18", -1, -1, -2, -6, 0, 256, 0, 0);
+00001128:	o4_playVmdOrMusic("XBOUPX19", -1, -1, -2, -6, 0, 256, 0, 0);
+00001166:	o4_playVmdOrMusic("XBOUPX20", -1, -1, -2, -6, 0, 256, 0, 0);
+00001204:	o4_playVmdOrMusic("XBOUPX21", -1, -1, -2, -6, 0, 256, 0, 0);
+00001242:	o4_playVmdOrMusic("XBOUPX22", -1, -1, -2, -6, 0, 256, 0, 0);
+00001280:	o4_playVmdOrMusic("XBOUPX23", -1, -1, -2, -6, 0, 256, 0, 0);
+00001318:	o4_playVmdOrMusic("XBOUPX40", -1, -1, -2, -6, 0, 256, 0, 0);
+00001356:	o4_playVmdOrMusic("XBOUPX41", -1, -1, -2, -6, 0, 256, 0, 0);
+00001394:	o4_playVmdOrMusic("XBOUPX42", -1, -1, -2, -6, 0, 256, 0, 0);
+00001432:	o4_playVmdOrMusic("XBOUPX43", -1, -1, -2, -6, 0, 256, 0, 0);
+00001470:	o4_playVmdOrMusic("G1_TITRE", -1, -1, -2, -6, 0, 256, 0, 0);
+00001508:	o4_playVmdOrMusic("G2_TITRE", -1, -1, -2, -6, 0, 256, 0, 0);
+00001546:	o4_playVmdOrMusic("G3_TITRE", -1, -1, -2, -6, 0, 256, 0, 0);
+00001584:	o4_playVmdOrMusic("G4_TITRE", -1, -1, -2, -6, 0, 256, 0, 0);
+00001622:	o4_playVmdOrMusic("G5_TITRE", -1, -1, -2, -6, 0, 256, 0, 0);
+00001660:	o4_playVmdOrMusic("G6_TITRE", -1, -1, -2, -6, 0, 256, 0, 0);
+00001698:	var32_23736 = -170;
+00001706:	var32_23740 = 191;
+00001714:	var32_23752 = 93;
+00001721:	var32_23756 = 283;
+00001729:	var32_23720 = 9;
+00001736:	var32_23716 = 80;
+00001744:	var32_23232 = 3000;
+00001752:	var32_23240 = 3000;
+00001760:	var32_23244 = 2500;
+00001768:	var32_23280 = 8000;
+00001776:	var32_23284 = 1000;
+00001784:	var32_23300 = 2;
+00001791:	var32_23324 = 5;
+00001798:	var32_23328 = 12000;
+00001806:	var32_23332 = 2000;
+00001814:	var32_23348 = 5;
+00001821:	var32_23372 = 5;
+00001828:	var32_23376 = 5000;
+00001836:	var32_23380 = 3000;
+00001844:	var32_23396 = 5;
+00001851:	var32_23420 = 5;
+00001858:	sub_7536_FinishSpeech();
+00001861:	var32_2868 = 13;
+00001868:	var32_2872 = 1000;
+00001876:	var8_6684 = (&var8_22720);
+00001884:	sub_10365_LanceRegle();
+00001887:	var32_2868 = 3;
+00001894:	var32_2872 = 1000;
+00001902:	var8_6684 = (&var8_22720);
+00001910:	sub_10365_LanceRegle();
+00001913:	var32_2868 = 12;
+00001920:	var32_2872 = 1000;
+00001928:	var8_6684 = (&var8_22720);
+00001936:	sub_10365_LanceRegle();
+00001939:	var32_2868 = 16;
+00001946:	var32_2872 = 1000;
+00001954:	var8_6684 = (&var8_22720);
+00001962:	sub_10365_LanceRegle();
+00001965:	var32_2868 = 14;
+00001972:	var32_2872 = 1000;
+00001980:	var8_6684 = (&var8_22720);
+00001988:	sub_10365_LanceRegle();
+00001991:	var32_2868 = 10;
+00001998:	var32_2872 = 1000;
+00002006:	var8_6684 = (&var8_22720);
+00002014:	sub_10365_LanceRegle();
+00002017:	if (var32_856==256) {
+00002030:		var32_2868 = 9;
+00002037:		var32_2872 = 1000;
+00002045:		var8_6684 = (&var8_22720);
+00002053:		sub_10365_LanceRegle();
+00002055:	} else {
+00002061:		var32_2868 = 9;
+00002068:		var32_2872 = 1002;
+00002076:		var8_6684 = (&var8_22720);
+00002084:		sub_10365_LanceRegle();
+00002086:	}
+00002086:}
+
+00002086:sub_2086_InitDecorMod {
+00002091:	var32_2868 = 13;
+00002098:	var32_2872 = 1000;
+00002106:	var8_6684 = (&var8_22720);
+00002114:	sub_10365_LanceRegle();
+00002117:	var32_2868 = 3;
+00002124:	var32_2872 = 1000;
+00002132:	var8_6684 = (&var8_22720);
+00002140:	sub_10365_LanceRegle();
+00002143:	var32_2868 = 12;
+00002150:	var32_2872 = 1000;
+00002158:	var8_6684 = (&var8_22720);
+00002166:	sub_10365_LanceRegle();
+00002169:	var32_2868 = 16;
+00002176:	var32_2872 = 1000;
+00002184:	var8_6684 = (&var8_22720);
+00002192:	sub_10365_LanceRegle();
+00002195:	var32_2868 = 14;
+00002202:	var32_2872 = 1000;
+00002210:	var8_6684 = (&var8_22720);
+00002218:	sub_10365_LanceRegle();
+00002221:	var32_2868 = 10;
+00002228:	var32_2872 = 1000;
+00002236:	var8_6684 = (&var8_22720);
+00002244:	sub_10365_LanceRegle();
+00002247:	var32_2868 = 9;
+00002254:	var32_2872 = 1002;
+00002262:	var8_6684 = (&var8_22720);
+00002270:	sub_10365_LanceRegle();
+00002272:}
+
+00002272:sub_2272_FinRegles {
+00002277:	o4_playVmdOrMusic("XBOUPX10", -1, -1, -2, -7, 0, 256, 0, 0);
+00002315:	o4_playVmdOrMusic("XBOUPX11", -1, -1, -2, -7, 0, 256, 0, 0);
+00002353:	o4_playVmdOrMusic("XBOUPX12", -1, -1, -2, -7, 0, 256, 0, 0);
+00002391:	o4_playVmdOrMusic("XBOUPX13", -1, -1, -2, -7, 0, 256, 0, 0);
+00002429:	o4_playVmdOrMusic("XBOUPX14", -1, -1, -2, -7, 0, 256, 0, 0);
+00002467:	o4_playVmdOrMusic("XBOUPX15", -1, -1, -2, -7, 0, 256, 0, 0);
+00002505:	o4_playVmdOrMusic("XBOUPX24", -1, -1, -2, -7, 0, 256, 0, 0);
+00002543:	o4_playVmdOrMusic("XBOUPX25", -1, -1, -2, -7, 0, 256, 0, 0);
+00002581:	o4_playVmdOrMusic("XBOUPX26", -1, -1, -2, -7, 0, 256, 0, 0);
+00002619:	o4_playVmdOrMusic("XBOUPX27", -1, -1, -2, -7, 0, 256, 0, 0);
+00002657:	o4_playVmdOrMusic("XBOUPX28", -1, -1, -2, -7, 0, 256, 0, 0);
+00002695:	o4_playVmdOrMusic("XBOUPX29", -1, -1, -2, -7, 0, 256, 0, 0);
+00002733:	o4_playVmdOrMusic("XBOUPX30", -1, -1, -2, -7, 0, 256, 0, 0);
+00002771:	o4_playVmdOrMusic("XBOUPX31", -1, -1, -2, -7, 0, 256, 0, 0);
+00002809:	o4_playVmdOrMusic("XBOUPI10", -1, -1, -2, -7, 0, 256, 0, 0);
+00002847:	o4_playVmdOrMusic("XBOUPJ10", -1, -1, -2, -7, 0, 256, 0, 0);
+00002885:	o4_playVmdOrMusic("XBOUPK10", -1, -1, -2, -7, 0, 256, 0, 0);
+00002923:	o4_playVmdOrMusic("XBOUPI11", -1, -1, -2, -7, 0, 256, 0, 0);
+00002961:	o4_playVmdOrMusic("XBOUPJ11", -1, -1, -2, -7, 0, 256, 0, 0);
+00002999:	o4_playVmdOrMusic("XBOUPK11", -1, -1, -2, -7, 0, 256, 0, 0);
+00003037:	o4_playVmdOrMusic("XBOUPI12", -1, -1, -2, -7, 0, 256, 0, 0);
+00003075:	o4_playVmdOrMusic("XBOUPJ12", -1, -1, -2, -7, 0, 256, 0, 0);
+00003113:	o4_playVmdOrMusic("XBOUPK12", -1, -1, -2, -7, 0, 256, 0, 0);
+00003151:	o4_playVmdOrMusic("XBOUPX16", -1, -1, -2, -7, 0, 256, 0, 0);
+00003189:	o4_playVmdOrMusic("XBOUPX17", -1, -1, -2, -7, 0, 256, 0, 0);
+00003227:	o4_playVmdOrMusic("XBOUPX18", -1, -1, -2, -7, 0, 256, 0, 0);
+00003265:	o4_playVmdOrMusic("XBOUPX19", -1, -1, -2, -7, 0, 256, 0, 0);
+00003303:	o4_playVmdOrMusic("XBOUPX20", -1, -1, -2, -7, 0, 256, 0, 0);
+00003341:	o4_playVmdOrMusic("XBOUPX21", -1, -1, -2, -7, 0, 256, 0, 0);
+00003379:	o4_playVmdOrMusic("XBOUPX22", -1, -1, -2, -7, 0, 256, 0, 0);
+00003417:	o4_playVmdOrMusic("XBOUPX23", -1, -1, -2, -7, 0, 256, 0, 0);
+00003455:	o4_playVmdOrMusic("XBOUPX40", -1, -1, -2, -7, 0, 256, 0, 0);
+00003493:	o4_playVmdOrMusic("XBOUPX41", -1, -1, -2, -7, 0, 256, 0, 0);
+00003531:	o4_playVmdOrMusic("XBOUPX42", -1, -1, -2, -7, 0, 256, 0, 0);
+00003569:	o4_playVmdOrMusic("XBOUPX43", -1, -1, -2, -7, 0, 256, 0, 0);
+00003607:	o4_playVmdOrMusic("G1_TITRE", -1, -1, -2, -7, 0, 256, 0, 0);
+00003645:	o4_playVmdOrMusic("G2_TITRE", -1, -1, -2, -7, 0, 256, 0, 0);
+00003683:	o4_playVmdOrMusic("G3_TITRE", -1, -1, -2, -7, 0, 256, 0, 0);
+00003721:	o4_playVmdOrMusic("G4_TITRE", -1, -1, -2, -7, 0, 256, 0, 0);
+00003759:	o4_playVmdOrMusic("G5_TITRE", -1, -1, -2, -7, 0, 256, 0, 0);
+00003797:	o4_playVmdOrMusic("G6_TITRE", -1, -1, -2, -7, 0, 256, 0, 0);
+00003834:}
+
+00003834:sub_3834_Timer0 {
+00003839:	push(var32_928, 4);
+00003846:	var32_928 = rand(6)+1;
+00003859:	switch (var32_928) {
+00003859:	case 1:
+00003871:		var8_7484 = "Regle09_0001";
+00003889:		break;
+00003889:	case 2:
+00003898:		var8_7484 = "Regle09_0002";
+00003916:		break;
+00003916:	case 3:
+00003925:		var8_7484 = "Regle09_0003";
+00003943:		break;
+00003943:	case 4:
+00003952:		var8_7484 = "Regle09_0004";
+00003970:		break;
+00003970:	case 5:
+00003979:		var8_7484 = "Regle09_0005";
+00003997:		break;
+00003997:	case 6:
+00004006:		var8_7484 = "Regle09_0005";
+00004024:		break;
+00004024:	}
+00004026:	pop(var32_928);
+00004031:}
+
+00004031:sub_4031_Timer1 {
+00004036:	push(var32_928, 4);
+00004043:	var32_928 = rand(6)+1;
+00004056:	switch (var32_928) {
+00004056:	case 1:
+00004068:		var8_7484 = "Regle09_0101";
+00004086:		break;
+00004086:	case 2:
+00004095:		var8_7484 = "Regle09_0102";
+00004113:		break;
+00004113:	case 3:
+00004122:		var8_7484 = "Regle09_0103";
+00004140:		break;
+00004140:	case 4:
+00004149:		var8_7484 = "Regle09_0104";
+00004167:		break;
+00004167:	case 5:
+00004176:		var8_7484 = "Regle09_0105";
+00004194:		break;
+00004194:	case 6:
+00004203:		var8_7484 = "Regle09_0106";
+00004221:		break;
+00004221:	}
+00004223:	pop(var32_928);
+00004228:}
+
+00004228:sub_4228_Timer2 {
+00004233:	push(var32_928, 4);
+00004240:	var32_928 = rand(17)+1;
+00004253:	switch (var32_928) {
+00004253:	case 1:
+00004265:		var8_7484 = "Regle09_0201";
+00004283:		break;
+00004283:	case 2:
+00004292:		var8_7484 = "Regle09_0202";
+00004310:		break;
+00004310:	case 3:
+00004319:		var8_7484 = "Regle09_0203";
+00004337:		break;
+00004337:	case 4:
+00004346:		var8_7484 = "Regle09_0204";
+00004364:		break;
+00004364:	case 5:
+00004373:		var8_7484 = "Regle09_0205";
+00004391:		break;
+00004391:	case 6:
+00004400:		var8_7484 = "Regle09_0206";
+00004418:		break;
+00004418:	case 7:
+00004427:		var8_7484 = "Regle09_0207";
+00004445:		break;
+00004445:	case 8:
+00004454:		var8_7484 = "Regle09_0208";
+00004472:		break;
+00004472:	case 9:
+00004481:		var8_7484 = "Regle09_0209";
+00004499:		break;
+00004499:	case 10:
+00004508:		var8_7484 = "Regle09_0210";
+00004526:		break;
+00004526:	case 11:
+00004535:		var8_7484 = "Regle09_0211";
+00004553:		break;
+00004553:	case 12:
+00004562:		var8_7484 = "Regle09_0212";
+00004580:		break;
+00004580:	case 13:
+00004589:		var8_7484 = "Regle09_0213";
+00004607:		break;
+00004607:	case 14:
+00004616:		var8_7484 = "Regle09_0214";
+00004634:		break;
+00004634:	case 15:
+00004643:		var8_7484 = "Regle09_0215";
+00004661:		break;
+00004661:	case 16:
+00004670:		var8_7484 = "Regle09_0216";
+00004688:		break;
+00004688:	case 17:
+00004697:		var8_7484 = "Regle09_0217";
+00004715:		break;
+00004715:	}
+00004717:	pop(var32_928);
+00004722:}
+
+00004722:sub_4722_Timer3 {
+00004727:	push(var32_928, 4);
+00004734:	var32_928 = rand(8)+1;
+00004747:	switch (var32_928) {
+00004747:	case 1:
+00004759:		var8_7484 = "Regle18_0001";
+00004777:		break;
+00004777:	case 2:
+00004786:		var8_7484 = "Regle18_0002";
+00004804:		break;
+00004804:	case 3:
+00004813:		var8_7484 = "Regle18_0003";
+00004831:		break;
+00004831:	case 4:
+00004840:		var8_7484 = "Regle18_0004";
+00004858:		break;
+00004858:	case 5:
+00004867:		var8_7484 = "Regle18_0005";
+00004885:		break;
+00004885:	case 6:
+00004894:		var8_7484 = "Regle18_0006";
+00004912:		break;
+00004912:	case 7:
+00004921:		var8_7484 = "Regle18_0007";
+00004939:		break;
+00004939:	case 8:
+00004948:		var8_7484 = "Regle18_0008";
+00004966:		break;
+00004966:	case 9:
+00004975:		var8_7484 = "Regle18_0009";
+00004993:		break;
+00004993:	}
+00004995:	pop(var32_928);
+00005000:}
+
+00005000:sub_5000_Regle09_0001 {
+00005005:	var8_28052 = "XBOUPX10";
+00005019:}
+
+00005019:sub_5019_Regle09_0002 {
+00005024:	var8_28052 = "XBOUPX11";
+00005038:}
+
+00005038:sub_5038_Regle09_0003 {
+00005043:	var8_28052 = "XBOUPX40";
+00005057:}
+
+00005057:sub_5057_Regle09_0004 {
+00005062:	var8_28052 = "XBOUPX41";
+00005076:}
+
+00005076:sub_5076_Regle09_0005 {
+00005081:	var8_28052 = "XBOUPX42";
+00005095:}
+
+00005095:sub_5095_Regle09_0006 {
+00005100:	var8_28052 = "XBOUPX43";
+00005114:}
+
+00005114:sub_5114_Regle09_0101 {
+00005119:	var8_28052 = "XBOUPX15";
+00005133:}
+
+00005133:sub_5133_Regle09_0102 {
+00005138:	var8_28052 = "XBOUPX18";
+00005152:}
+
+00005152:sub_5152_Regle09_0103 {
+00005157:	var8_28052 = "XBOUPX20";
+00005171:}
+
+00005171:sub_5171_Regle09_0104 {
+00005176:	var8_28052 = "XBOUPX22";
+00005190:}
+
+00005190:sub_5190_Regle09_0105 {
+00005195:	var8_28052 = "XBOUPX23";
+00005209:}
+
+00005209:sub_5209_Regle09_0106 {
+00005214:	var8_28052 = "XBOUPX29";
+00005228:}
+
+00005228:sub_5228_Regle09_0201 {
+00005233:	var8_28052 = "XBOUPX12";
+00005247:}
+
+00005247:sub_5247_Regle09_0202 {
+00005252:	var8_28052 = "XBOUPX13";
+00005266:}
+
+00005266:sub_5266_Regle09_0203 {
+00005271:	var8_28052 = "XBOUPX14";
+00005285:}
+
+00005285:sub_5285_Regle09_0204 {
+00005290:	var8_28052 = "XBOUPX16";
+00005304:}
+
+00005304:sub_5304_Regle09_0205 {
+00005309:	var8_28052 = "XBOUPX17";
+00005323:}
+
+00005323:sub_5323_Regle09_0206 {
+00005328:	var8_28052 = "XBOUPX19";
+00005342:}
+
+00005342:sub_5342_Regle09_0207 {
+00005347:	var8_28052 = "XBOUPX21";
+00005361:}
+
+00005361:sub_5361_Regle09_0208 {
+00005366:	var8_28052 = "XBOUPX24";
+00005380:}
+
+00005380:sub_5380_Regle09_0209 {
+00005385:	var8_28052 = "XBOUPX25";
+00005399:}
+
+00005399:sub_5399_Regle09_0210 {
+00005404:	var8_28052 = "XBOUPX26";
+00005418:}
+
+00005418:sub_5418_Regle09_0211 {
+00005423:	var8_28052 = "XBOUPX27";
+00005437:}
+
+00005437:sub_5437_Regle09_0212 {
+00005442:	var8_28052 = "XBOUPX28";
+00005456:}
+
+00005456:sub_5456_Regle09_0213 {
+00005461:	var8_28052 = "XBOUPX30";
+00005475:}
+
+00005475:sub_5475_Regle09_0214 {
+00005480:	var8_28052 = "XBOUPX31";
+00005494:}
+
+00005494:sub_5494_Regle09_0215 {
+00005499:	var8_28052 = "XBOUPI10";
+00005514:	var8_28132 = "XBOUPJ10";
+00005529:	var8_28212 = "XBOUPJ10";
+00005544:	var8_28292 = "XBOUPJ10";
+00005559:	var8_28372 = "XBOUPK10";
+00005573:}
+
+00005573:sub_5573_Regle09_0216 {
+00005578:	var8_28052 = "XBOUPI11";
+00005593:	var8_28132 = "XBOUPJ11";
+00005608:	var8_28212 = "XBOUPJ11";
+00005623:	var8_28292 = "XBOUPJ11";
+00005638:	var8_28372 = "XBOUPK11";
+00005652:}
+
+00005652:sub_5652_Regle09_0217 {
+00005657:	var8_28052 = "XBOUPI12";
+00005672:	var8_28132 = "XBOUPJ12";
+00005687:	var8_28212 = "XBOUPJ12";
+00005702:	var8_28292 = "XBOUPJ12";
+00005717:	var8_28372 = "XBOUPK12";
+00005731:}
+
+00005731:sub_5731_Regle18_0001 {
+00005736:	var8_32336 = "M0MUUX01";
+00005750:}
+
+00005750:sub_5750_Regle18_0002 {
+00005755:	var8_32336 = "M0MUUX02";
+00005769:}
+
+00005769:sub_5769_Regle18_0003 {
+00005774:	var8_32336 = "M0MUUX03";
+00005788:}
+
+00005788:sub_5788_Regle18_0004 {
+00005793:	var8_32336 = "M0MUUX04";
+00005807:}
+
+00005807:sub_5807_Regle18_0005 {
+00005812:	var8_32336 = "M0MUUX05";
+00005826:}
+
+00005826:sub_5826_Regle18_0006 {
+00005831:	var8_32336 = "M0MUUX06";
+00005845:}
+
+00005845:sub_5845_Regle18_0007 {
+00005850:	var8_32336 = "M0MUUX07";
+00005864:}
+
+00005864:sub_5864_Regle18_0008 {
+00005869:	var8_32336 = "M0MUUX08";
+00005883:}
+
+00005883:sub_5883_Regle18_0009 {
+00005888:	var8_32336 = "M0MUUX09";
+00005902:}
+
+00005902:sub_5902_Regle09_1000 {
+00005907:	var8_28052 = "MBOUPX03";
+00005921:}
+
+00005921:sub_5921_Regle09_1001 {
+00005926:	var8_28052 = "MBOUPX04";
+00005940:}
+
+00005940:sub_5940_Regle09_1002 {
+00005945:	var8_28052 = "XBOUPX00";
+00005959:}
+
+00005959:sub_5959_Regle09_1003 {
+00005964:	var8_28052 = "BLABLAP";
+00005977:}
+
+00005977:sub_5977_Regle13_1000 {
+00005982:	var8_29956 = "M2";
+00005990:}
+
+00005990:sub_5990_Regle13_1001 {
+00005995:	var8_29956 = "VIDE";
+00006005:}
+
+00006005:sub_6005_Regle19_1001 {
+00006010:	var8_32812 = "M2AUUX01";
+00006025:	var32_33256 = 19;
+00006032:	var32_33224 = 0;
+00006039:	var32_33240 = 144;
+00006047:	var32_33272 = 1002;
+00006054:}
+
+00006054:sub_6054_Regle19_1002 {
+00006059:	var32_1164 = -1;
+00006065:}
+
+00006065:sub_6065_Regle03_1000 {
+00006070:	var8_25196 = "M3";
+00006078:}
+
+00006078:sub_6078_Regle03_1001 {
+00006083:	var8_25196 = "M3AUUX01";
+00006098:	var32_25640 = 3;
+00006105:	var32_25608 = 0;
+00006112:	var32_25624 = 111;
+00006119:	var32_25656 = 1002;
+00006126:}
+
+00006126:sub_6126_Regle03_1002 {
+00006131:	var32_1164 = -1;
+00006137:}
+
+00006137:sub_6137_Regle12_1000 {
+00006142:	var8_29480 = "M6";
+00006150:}
+
+00006150:sub_6150_Regle15_1001 {
+00006155:	var8_30908 = "M6AUUX01";
+00006170:	var32_31352 = 15;
+00006177:	var32_31320 = 0;
+00006184:	var32_31336 = 175;
+00006192:	var32_31368 = 1002;
+00006199:}
+
+00006199:sub_6199_Regle15_1002 {
+00006204:	var32_1164 = -1;
+00006210:}
+
+00006210:sub_6210_Regle16_1000 {
+00006215:	var8_31384 = "M4";
+00006223:}
+
+00006223:sub_6223_Regle16_1001 {
+00006228:	var8_31384 = "M4AUUX01";
+00006243:	var32_31828 = 16;
+00006250:	var32_31796 = 0;
+00006257:	var32_31812 = 148;
+00006265:	var32_31844 = 1002;
+00006272:}
+
+00006272:sub_6272_Regle16_1002 {
+00006277:	var32_1164 = -1;
+00006283:}
+
+00006283:sub_6283_Regle14_1000 {
+00006288:	var8_30432 = "M1";
+00006296:}
+
+00006296:sub_6296_Regle14_1001 {
+00006301:	var8_30432 = "M1AUUX01";
+00006316:	var32_30876 = 14;
+00006323:	var32_30844 = 0;
+00006330:	var32_30860 = 236;
+00006338:	var32_30892 = 1002;
+00006345:}
+
+00006345:sub_6345_Regle14_1002 {
+00006350:	var32_1164 = -1;
+00006356:}
+
+00006356:sub_6356_Regle10_1000 {
+00006361:	var8_28528 = "M5";
+00006369:}
+
+00006369:sub_6369_Regle17_1001 {
+00006374:	var8_31860 = "M5AUUX01";
+00006389:	var32_32304 = 17;
+00006396:	var32_32272 = 0;
+00006403:	var32_32288 = 93;
+00006410:	var32_32320 = 1002;
+00006417:}
+
+00006417:sub_6417_Regle17_1002 {
+00006422:	var32_1164 = -1;
+00006428:}
+
+00006428:sub_6428_ClicExo {
+00006433:	switch (var32_1164) {
+00006433:	case 1:
+00006445:		o4_playVmdOrMusic("M1AUUX01", -1, -1, -2, -6, 0, 256, 0, 0);
+00006483:		var32_2868 = 14;
+00006490:		var32_2872 = 1001;
+00006498:		var8_6684 = (&var8_22720);
+00006506:		sub_10365_LanceRegle();
+00006508:		break;
+00006508:	case 2:
+00006517:		var32_2868 = 13;
+00006524:		var32_2872 = 1001;
+00006532:		var8_6684 = (&var8_22720);
+00006540:		sub_10365_LanceRegle();
+00006543:		o4_playVmdOrMusic("M2AUUX01", -1, -1, -2, -6, 0, 256, 0, 0);
+00006581:		var32_2868 = 19;
+00006588:		var32_2872 = 1001;
+00006596:		var8_6684 = (&var8_22720);
+00006604:		sub_10365_LanceRegle();
+00006606:		break;
+00006606:	case 3:
+00006615:		o4_playVmdOrMusic("M3AUUX01", -1, -1, -2, -6, 0, 256, 0, 0);
+00006653:		var32_2868 = 3;
+00006660:		var32_2872 = 1001;
+00006668:		var8_6684 = (&var8_22720);
+00006676:		sub_10365_LanceRegle();
+00006678:		break;
+00006678:	case 4:
+00006687:		o4_playVmdOrMusic("M4AUUX01", -1, -1, -2, -6, 0, 256, 0, 0);
+00006725:		var32_2868 = 16;
+00006732:		var32_2872 = 1001;
+00006740:		var8_6684 = (&var8_22720);
+00006748:		sub_10365_LanceRegle();
+00006750:		break;
+00006750:	case 5:
+00006759:		o4_playVmdOrMusic("M5AUUX01", -1, -1, -2, -6, 0, 256, 0, 0);
+00006797:		var32_2868 = 17;
+00006804:		var32_2872 = 1001;
+00006812:		var8_6684 = (&var8_22720);
+00006820:		sub_10365_LanceRegle();
+00006822:		break;
+00006822:	case 6:
+00006831:		o4_playVmdOrMusic("M6AUUX01", -1, -1, -2, -6, 0, 256, 0, 0);
+00006869:		var32_2868 = 15;
+00006876:		var32_2872 = 1001;
+00006884:		var8_6684 = (&var8_22720);
+00006892:		sub_10365_LanceRegle();
+00006894:		break;
+00006894:	}
+00006895:}
+
+00006895:sub_6895_FinClicExo {
+00006900:	switch (var32_1164) {
+00006900:	case 1:
+00006912:		o4_playVmdOrMusic("M1AUUX01", -1, -1, -2, -7, 0, 256, 0, 0);
+00006949:		break;
+00006949:	case 2:
+00006958:		o4_playVmdOrMusic("M2AUUX01", -1, -1, -2, -7, 0, 256, 0, 0);
+00006995:		break;
+00006995:	case 3:
+00007004:		o4_playVmdOrMusic("M3AUUX01", -1, -1, -2, -7, 0, 256, 0, 0);
+00007041:		break;
+00007041:	case 4:
+00007050:		o4_playVmdOrMusic("M4AUUX01", -1, -1, -2, -7, 0, 256, 0, 0);
+00007087:		break;
+00007087:	case 5:
+00007096:		o4_playVmdOrMusic("M5AUUX01", -1, -1, -2, -7, 0, 256, 0, 0);
+00007133:		break;
+00007133:	case 6:
+00007142:		o4_playVmdOrMusic("M6AUUX01", -1, -1, -2, -7, 0, 256, 0, 0);
+00007179:		break;
+00007179:	}
+00007180:}
+
+00007180:sub_7180_EMPILE_EIN {
+00007185:	o7_callFunction("BA_LIBST.TOT", "lib Empile_EIn", 0);
+00007221:}
+
+00007221:sub_7221_DEPILE_EIN {
+00007226:	o7_callFunction("BA_LIBST.TOT", "lib Depile_EIn", 0);
+00007262:}
+
+00007262:sub_7262_EMPILE_EOUT {
+00007267:	o7_callFunction("BA_LIBST.TOT", "lib Empile_EOut", 0);
+00007304:}
+
+00007304:sub_7304_DEPILE_EOUT {
+00007309:	o7_callFunction("BA_LIBST.TOT", "lib Depile_EOut", 0);
+00007346:}
+
+00007346:sub_7346_LibChoixNive {
+00007351:	o7_callFunction("BA_LIBST.TOT", "grp LibChoixNiveau", 0);
+00007391:}
+
+00007391:sub_7391_LibOuiNon {
+00007396:	o7_callFunction("BA_LIBST.TOT", "grp LibOuiNon", 0);
+00007431:}
+
+00007431:sub_7431_DerouleExo {
+00007436:	o7_callFunction("BA_LIBST.TOT", "grp DerouleExo", 0);
+00007472:}
+
+00007472:sub_7472_LibAdibouAid {
+00007477:	o7_callFunction("BA_LIBST.TOT", "grp LibAdibouAide", 0);
+00007516:}
+
+00007516:sub_7516_BoutonNull {
+00007521:	repeat {
+00007526:		o1_keyFunc(-1);
+00007528:	} until (var32_16==0);
+00007536:}
+
+00007536:sub_7536_FinishSpeech {
+00007541:	o7_callFunction("BA_LIBST.TOT", "grp FinishSpeech", 0);
+00007579:}
+
+00007579:sub_7579_LibAttenteDe {
+00007584:	o7_callFunction("BA_LIBST.TOT", "grp LibAttenteDeClic", 0);
+00007626:}
+
+00007626:sub_7626_Relache {
+00007631:	o7_callFunction("BA_LIBST.TOT", "lib relache", 0);
+00007664:}
+
+00007664:sub_7664_LibStopTimer {
+00007669:	o7_callFunction("BA_LIBST.TOT", "grp LibStopTimer", 0);
+00007707:}
+
+00007707:sub_7707_LibResetTime {
+00007712:	o7_callFunction("BA_LIBST.TOT", "grp LibResetTimer", 0);
+00007751:}
+
+00007751:sub_7751_LibStartTime {
+00007756:	o7_callFunction("BA_LIBST.TOT", "grp LibStartTimer", 0);
+00007795:}
+
+00007795:sub_7795_LibRelanceTi {
+00007800:	o7_callFunction("BA_LIBST.TOT", "grp LibRelanceTimer", 0);
+00007841:}
+
+00007841:sub_7841_LibMajAdibou {
+00007846:	o7_callFunction("BA_LIBST.TOT", "grp LibMajAdibou", 0);
+00007884:}
+
+00007884:sub_7884_LibAdibouRea {
+00007889:	o7_callFunction("BA_LIBST.TOT", "grp LibAdibouRead", 0);
+00007928:}
+
+00007928:sub_7928_AjouteZone {
+00007933:	o7_callFunction("BA_LIBST.TOT", "debug AjouteZoneDebug", 0);
+00007976:}
+
+00007976:sub_7976_AffSystem {
+00007981:	o7_callFunction("BA_LIBST.TOT", "debug AffSystem", 0);
+00008018:}
+
+00008018:sub_8018_LibLireIni {
+00008023:	o7_callFunction("BA_LIBST.TOT", "grp LibLireIni", 0);
+00008059:}
+
+00008059:sub_8059_ReadChild {
+00008064:	o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00008099:}
+
+00008099:sub_8099_WriteChild {
+00008104:	o7_callFunction("BA_LIBST.TOT", "grp WriteChild", 0);
+00008140:}
+
+00008140:sub_8140_LibRecupInfo {
+00008145:	o7_callFunction("BA_LIBST.TOT", "grp LibRecupInfoExo", 0);
+00008186:}
+
+00008186:sub_8186_LibCompteCha {
+00008191:	o7_callFunction("BA_LIBST.TOT", "grp LibCompteChamps", 0);
+00008232:}
+
+00008232:sub_8232_LibInitVigne {
+00008237:	o7_callFunction("BA_LIBST.TOT", "grp LibInitVignette", 0);
+00008278:}
+
+00008278:sub_8278_LibInitVigFr {
+00008283:	o7_callFunction("BA_LIBST.TOT", "grp LibInitVigFromBmp", 0);
+00008326:}
+
+00008326:sub_8326_LibAfficheVi {
+00008331:	o7_callFunction("BA_LIBST.TOT", "grp LibAfficheVignette", 0);
+00008375:}
+
+00008375:sub_8375_LibLICacheSt {
+00008380:	o7_callFunction("BA_LIBST.TOT", "grp LibLICacheStat", 0);
+00008420:}
+
+00008420:sub_8420_LibLICache {
+00008425:	o7_callFunction("BA_LIBST.TOT", "grp LibLICache", 0);
+00008461:}
+
+00008461:sub_8461_LibInitCandl {
+00008466:	o7_callFunction("BA_LIBST.TOT", "grp LibInitCandle", 0);
+00008505:}
+
+00008505:sub_8505_LibStartCand {
+00008510:	o7_callFunction("BA_LIBST.TOT", "grp LibStartCandle", 0);
+00008550:}
+
+00008550:sub_8550_LibUpdateCan {
+00008555:	o7_callFunction("BA_LIBST.TOT", "grp LibUpdateCandle", 0);
+00008596:}
+
+00008596:sub_8596_LibReleaseCa {
+00008601:	o7_callFunction("BA_LIBST.TOT", "grp LibReleaseCandle", 0);
+00008643:}
+
+00008643:sub_8643_MiseEnCurseu {
+00008648:	o7_callFunction("BA_LIBST.TOT", "grp MiseEnCurseur", 0);
+00008687:}
+
+00008687:sub_8687_MonCurseurNo {
+00008692:	o7_callFunction("BA_LIBST.TOT", "cur MonCurseurNormal", 0);
+00008734:}
+
+00008734:sub_8734_Refresh {
+00008739:	o1_copySprite(101, 100, 0, 0, 640, 480, 0, 0, 0);
+00008766:	o1_keyFunc(1);
+00008768:}
+
+00008768:sub_8768_LbTypeImage2 {
+00008773:	o7_callFunction("BA_LIBST.TOT", "grp LbTypeImage2Size", 0);
+00008815:}
+
+00008815:sub_8815_LibColorieMo {
+00008820:	o7_callFunction("BA_LIBST.TOT", "grp LibColorieMoiCa", 0);
+00008861:}
+
+00008861:sub_8861_LibTrameAide {
+00008866:	o7_callFunction("BA_LIBST.TOT", "grp LibTrameAide", 0);
+00008904:}
+
+00008904:sub_8904_PlayTranspar {
+00008909:	o7_callFunction("BA_LIBST.TOT", "grp PlayTransparent", 0);
+00008950:}
+
+00008950:sub_8950_RVChargeGram {
+00008955:	o7_callFunction("BA_LIB", "lib RVChargeGrammaire", 0);
+00008992:}
+
+00008992:sub_8992_RVLibereGram {
+00008997:	o7_callFunction("BA_LIB", "lib RVLibereGrammaire", 0);
+00009034:}
+
+00009034:sub_9034_AddHisto {
+00009039:	o7_callFunction("BA_LIBST", "grp AddHisto", 0);
+00009069:}
+
+00009069:sub_9069_ReadHisto {
+00009074:	o7_callFunction("BA_LIBST", "grp ReadHisto", 0);
+00009105:}
+
+00009105:sub_9105_Rectangle {
+00009110:	o7_callFunction("BA_LIBST.TOT", "lib Rectangle", 0);
+00009145:}
+
+00009145:sub_9145_ICO_MajIcone {
+00009150:	o7_callFunction("BA_LIBST.TOT", "lib ICO_MajIcones", 0);
+00009189:}
+
+00009189:sub_9189_ICO_AfficheI {
+00009194:	o7_callFunction("BA_LIBST.TOT", "lib ICO_AfficheIcones", 0);
+00009237:}
+
+00009237:sub_9237_ICO_Gestion {
+00009242:	o7_callFunction("BA_LIBST.TOT", "lib ICO_Gestion", 0);
+00009279:}
+
+00009279:sub_9279_ICO_BoucleQc {
+00009284:	o7_callFunction("BA_LIBST.TOT", "lib ICO_BoucleQcm", 0);
+00009323:}
+
+00009323:sub_9323_DecoupeInfo {
+00009328:	o7_callFunction("BA_LIBST.TOT", "lib DecoupeInfo", 0);
+00009365:}
+
+00009365:sub_9365_MelangeChain {
+00009370:	o7_callFunction("BA_LIBST.TOT", "lib MelangeChaine", 0);
+00009409:}
+
+00009409:sub_9409_RotationChai {
+00009414:	o7_callFunction("BA_LIBST.TOT", "lib RotationChaine", 0);
+00009454:}
+
+00009454:sub_9454_AligneChaine {
+00009459:	o7_callFunction("BA_LIBST.TOT", "lib AligneChaineADroite", 0);
+00009504:}
+
+00009504:sub_9504_RetireChar {
+00009509:	o7_callFunction("BA_LIBST.TOT", "lib RetireChar", 0);
+00009545:}
+
+00009545:sub_9545_MinToMaj {
+00009550:	o7_callFunction("BA_LIB", "lib MinToMaj", 0);
+00009578:}
+
+00009578:sub_9578_IParmiN {
+00009583:	o7_callFunction("BA_LIBST.TOT", "lib IParmiN", 0);
+00009616:}
+
+00009616:sub_9616_IParmiNBorne {
+00009621:	o7_callFunction("BA_LIBST.TOT", "lib IParmiNBorne", 0);
+00009659:}
+
+00009659:sub_9659_JouerVmdOpaq {
+00009664:	o7_callFunction("BA_LIBST.TOT", "lib JouerVmdOpaque", 0);
+00009704:}
+
+00009704:sub_9704_JouerVmdTran {
+00009709:	o7_callFunction("BA_LIBST.TOT", "lib JouerVmdTransparent", 0);
+00009754:}
+
+00009754:sub_9754_ApparaitreVm {
+00009759:	o7_callFunction("BA_LIB", "lib ApparaitreVmd", 0);
+00009792:}
+
+00009792:sub_9792_InitVmdImage {
+00009797:	o7_callFunction("BA_LIBST.TOT", "lib InitVmdImage", 0);
+00009835:}
+
+00009835:sub_9835_JouerVmdImag {
+00009840:	o7_callFunction("BA_LIBST.TOT", "lib JouerVmdImage", 0);
+00009879:}
+
+00009879:sub_9879_FinVmdImage {
+00009884:	o7_callFunction("BA_LIBST.TOT", "lib FinVmdImage", 0);
+00009921:}
+
+00009921:sub_9921_VoixOff {
+00009926:	o7_setVolume(2);
+00009931:	o7_callFunction("BA_LIBST.TOT", "lib VoixOff", 0);
+00009964:}
+
+00009964:sub_9964_StopOff {
+00009969:	o7_callFunction("BA_LIBST.TOT", "lib StopOff", 0);
+00010002:}
+
+00010002:sub_10002_VoixOffBI {
+00010007:	o7_setVolume(2);
+00010012:	o7_callFunction("BA_LIBST.TOT", "lib VoixOffBI", 0);
+00010047:}
+
+00010047:sub_10047_VoixOffBN {
+00010052:	o7_callFunction("BA_LIBST.TOT", "lib VoixOffBN", 0);
+00010087:}
+
+00010087:sub_10087_Aide {
+00010092:	o7_callFunction("BA_LIBST.TOT", "cur Aide", 0);
+00010122:}
+
+00010122:sub_10122_Vide {
+00010127:	o7_callFunction("BA_LIBST.TOT", "cur Vide", 0);
+00010157:}
+
+00010157:sub_10157_Normal {
+00010162:	o7_callFunction("BA_LIBST.TOT", "cur Normal", 0);
+00010194:}
+
+00010194:sub_10194_Wait {
+00010199:	o7_callFunction("BA_LIBST.TOT", "cur Wait", 0);
+00010229:}
+
+00010229:sub_10229_Micro {
+00010234:	o7_callFunction("BA_LIBST.TOT", "cur Micro", 0);
+00010265:}
+
+00010265:sub_10265_CurON {
+00010270:	o7_callFunction("BA_LIB", "lib CurON", 0);
+00010295:}
+
+00010295:sub_10295_CurOFF {
+00010300:	o7_callFunction("BA_LIB", "lib CurOFF", 0);
+00010326:}
+
+00010326:sub_10326_LbModule {
+00010331:	o7_callFunction("BA_LIBMO.TOT", "grp LbModule", 0);
+00010365:}
+
+00010365:sub_10365_LanceRegle {
+00010370:	o7_callFunction("BA_LIBMO.TOT", "grp LanceRegle", 0);
+00010406:}
+

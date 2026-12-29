@@ -1,0 +1,164 @@
+--- a/engines/gob/inter.h
++++ b/engines/gob/inter.h
+@@ -825,6 +825,9 @@
+ 	void o7_gob0x201(OpGobParams &params);
+ 	void o7_getFreeDiskSpace(OpGobParams &params);
+ 	void o7_calculator(OpGobParams &params);
++#ifdef __EMSCRIPTEN__
++	void o7_carBou(OpGobParams &params);
++#endif
+ 	void o7_dummy(OpGobParams &params);
+ 
+ private:
+--- a/engines/gob/inter_v7.cpp
++++ b/engines/gob/inter_v7.cpp
+@@ -25,6 +25,11 @@
+  *
+  */
+ 
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++EM_JS(int, hasCarBou, (), { return typeof window.runCarBou === "function"; });
++#include "common/memstream.h"
++#endif
+ #include "common/config-manager.h"
+ #include "common/endian.h"
+ #include "common/archive.h"
+@@ -178,6 +183,11 @@
+ 	OPCODEGOB(420, o7_ansiToOEM);
+ 	OPCODEGOB(421, o7_oemToANSI);
+ 	OPCODEGOB(457, o7_calculator);
++#ifdef __EMSCRIPTEN__
++	OPCODEGOB(500, o7_carBou);
++	OPCODEGOB(501, o7_carBou);
++	OPCODEGOB(504, o7_carBou);
++#endif
+ 	OPCODEGOB(512, o7_setDBStringEncoding);
+ 	OPCODEGOB(513, o7_gob0x201);
+ 	OPCODEGOB(600, o7_getFreeDiskSpace);
+@@ -2023,6 +2033,13 @@
+ 	int32 size   = -1;
+ 	int16 handle = 1;
+ 	SaveLoad::SaveMode mode = _vm->_saveLoad->getSaveMode(file.c_str());
++#ifdef __EMSCRIPTEN__
++	if (_vm->getGameType() == kGameTypeAdibou2 && _vm->isCurrentTot("INTRO_AP.TOT") &&
++			(file.equalsIgnoreCase("CARON.BOU") || file.equalsIgnoreCase("CARBOU.EXE") || file.equalsIgnoreCase("CARBOU.C3D")) &&
++			hasCarBou()) {
++		size = 1;
++	} else
++#endif
+ 	if (_vm->getGameType() == kGameTypeAdibou2 && file.compareToIgnoreCase("CARON.BOU") == 0) {
+ 		// WORKAROUND to disable the 3D driving activity in Adibou2/Sciences (not supported in ScummVM)
+ 		size = -1;
+@@ -2676,6 +2693,57 @@
+ 	WRITE_VAR(varIndex, 1000000000); // HACK
+ }
+ 
++#ifdef __EMSCRIPTEN__
++// Asyncify suspends the interpreter at 501. No page swap or reconstruction of the child's session.
++EM_ASYNC_JS(int, driveCarBou, (const char *input, char *output, int capacity), {
++	try {
++		const result = await window.runCarBou(UTF8ToString(input));
++		if (result && result.length < capacity)
++			return stringToUTF8(result, output, capacity);
++	} catch (error) {
++		console.error("Conduite", error);
++	}
++	return 0;
++});
++
++void Inter_v7::o7_carBou(OpGobParams &params) {
++	_vm->_game->_script->skip(2 * params.paramCount);
++	if (_vm->getGameType() != kGameTypeAdibou2 || !_vm->isCurrentTot("INTRO_AP.TOT"))
++		return;
++	if (params.extraData == 500) {
++		WRITE_VAR(17, hasCarBou());
++		return;
++	}
++	if (params.extraData != 501)
++		return; // 504 releases the external application. The frame is already gone.
++
++	const char *file = "TEMP\\CARBOU.PHO"; // 0016 keeps the directory in the INI cache.
++	const char *input[] = {"FirstTime", "Lieu", "Essence", "Klaxon", "CouleurVoiture", "EtatVoiture", "Maquette", "Niveau"};
++	Common::String pho = "[DEV]\r\n";
++	Common::String dev[8];
++	for (int i = 0; i < 8; ++i) {
++		_inis.getValue(dev[i], file, false, "DEV", input[i], "0");
++		pho += Common::String::format("%s=%s\r\n", input[i], dev[i].c_str());
++	}
++	pho += "[CONDUITE]\r\n";
++	char bytes[1024];
++	PauseToken pause = _vm->pauseEngine();
++	int length = driveCarBou(pho.c_str(), bytes, sizeof(bytes));
++	pause.clear();
++
++	Common::INIFile result;
++	Common::MemoryReadStream stream((const byte *)bytes, length);
++	const char *keys[] = {"Temps", "EtatVoiture", "Lieu", "Essence", "QuitteVolontaire", "Niveau", "Distance"};
++	Common::String values[7];
++	bool ok = length > 0 && result.loadFromStream(stream);
++	for (int i = 0; ok && i < 7; ++i)
++		ok = result.getKey(keys[i], "CONDUITE", values[i]);
++	const Common::String quit[] = {"0", dev[5], dev[1], dev[2], "1", dev[7], "0.00"};
++	for (int i = 0; i < 7; ++i)
++		_inis.setValue(file, false, "CONDUITE", keys[i], ok ? values[i] : quit[i]);
++}
++#endif
++
+ void Inter_v7::o7_dummy(OpGobParams &params) {
+ 	_vm->_game->_script->skip(4);
+ }
+--- a/engines/gob/save/saveload.h
++++ b/engines/gob/save/saveload.h
+@@ -1116,6 +1116,7 @@
+ 	FakeFileHandler             *_adibou2MemHandler;
+ 	GameFileHandler             *_adibou2AppProgressExtHandler[kAdibou2NbrOfApplications - 4][kChildrenCount];
+ 	GameFileHandler             *_adibou2AppliIniHandler[kAdibou2NbrOfApplications];
++	GameFileHandler             *_carBouHandler[kChildrenCount];
+ 
+ 	FakeFileHandler             *_adi4TempFileHandler[kAdi4NbrOfTempFiles];
+ 	TempSpriteHandler           *_adi4TempSpriteHandler;
+--- a/engines/gob/save/saveload_v7.cpp
++++ b/engines/gob/save/saveload_v7.cpp
+@@ -936,6 +936,22 @@
+ 	{"APPLIS/appli_05.ini", kSaveModeSave, nullptr, "app info" },
+ 	{"APPLIS/appli_06.ini", kSaveModeSave, nullptr, "app info" },
+ 	{"APPLIS/appli_07.ini", kSaveModeSave, nullptr, "app info" },
++	{"DATA/CARBOU01.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU02.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU03.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU04.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU05.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU06.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU07.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU08.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU09.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU10.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU11.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU12.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU13.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU14.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU15.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU16.pho", kSaveModeSave, nullptr, "driving"},
+ 
+ 	// Adi 4
+ 	// Temporary ancillary files,
+@@ -2683,6 +2699,9 @@
+ 																					   Common::String::format("appli_%02d_ini", i + 1));
+ 	}
+ 
++	for (uint32 i = 0; i < kChildrenCount; i++)
++		_saveFiles[index++].handler = _carBouHandler[i] = new GameFileHandler(_vm, targetName, Common::String::format("carbou_%02d_pho", i + 1));
++
+ 	for (uint32 i = 0; i < kAdi4NbrOfTempFiles; i++) {
+ 		_saveFiles[index++].handler = _adi4TempFileHandler[i] = new FakeFileHandler(_vm);
+ 	}
+@@ -2845,6 +2864,8 @@
+ 	for (uint32 i = 0; i < kAdibou2NbrOfApplications; i++) {
+ 		delete _adibou2AppliIniHandler[i];
+ 	}
++	for (uint32 i = 0; i < kChildrenCount; i++)
++		delete _carBouHandler[i];
+ }
+ 
+ const SaveLoad_v7::SaveFile *SaveLoad_v7::getSaveFile(const char *fileName) const {

@@ -1,0 +1,158 @@
+# Shared rsync filter rules, read by sync.sh. First matching rule wins.
+
+# 1. Raw CD files: never copied, even inside remaster/ or proof/
+- *.TOT
+- *.tot
+- *.IDE
+- *.ide
+- *.EXT
+- *.ext
+- *.LET
+- *.let
+- *.STK
+- *.stk
+- *.ITK
+- *.itk
+- *.LTK
+- *.ltk
+- *.VMD
+- *.vmd
+- *.IMD
+- *.imd
+- *.S8B
+- *.s8b
+- *.SND
+- *.snd
+- *.ADL
+- *.adl
+- *.MDY
+- *.mdy
+- *.TBR
+- *.tbr
+- *.DDD
+- *.ddd
+- *.DPH
+- *.dph
+- *.PTH
+- *.pth
+- *.SMA
+- *.sma
+- *.C3D
+- *.c3d
+- *.PHO
+- *.pho
+- *.EXE
+- *.exe
+- *.DLL
+- *.dll
+- *.ISO
+- *.iso
+- *.BIN
+- *.bin
+- *.CUE
+- *.cue
+- *.MDF
+- *.mdf
+- *.wav
+- *.WAV
+
+# 2. Secrets
+- .env
+- .env.*
+- *.pem
+- *.key
+
+# 3. Logs and run output
+- *.log
+- *.log.*
+- client.log*
+- *.out
+- *.pid
+- .run/
+
+# 4. Browser profiles and caches
+- profile/
+- prof-*/
+- .udd*/
+- /Cache/
+- /Storage/
+- **/user-data*/
+- **/sdk-cache/
+- tmp/
+
+# 5. Third-party bulk and toolchains
+- .git/
+- node_modules/
+- venv/
+- .venv/
+- scummvm/
+- scummvm-*/
+- scummvm-tools/
+- **/boxedwine/
+- upstream/
+- emsdk*/
+- sdk/
+- deps/
+- zig-cache/
+- Boxedwine-*/
+- build/scummvm/
+- models/
+- samples/
+- **/carbou.rep/idata/
+- *.zip
+- *.tar*
+- *.gguf
+- *.wasm
+- *.data
+- __pycache__/
+- .DS_Store
+
+# 6. Generated builds
+- dist/
+- dist-*/
+- .vite/
+- .vite-cache/
+
+# 7. CD data folders
+- gamedata/
+- downloads/
+- extracted/
+- APPLI_0*/
+- dist/data/
+- /TEMP/
+- /APPLI_05/
+- /environment/
+- /hidden-apps/
+- /MDO.INI
+
+# 8. Proof captures are not published. Keep only the remaster art.
+- screenshots/
+# Hidden scratch folders (agent work in progress, captures) and stray images or videos.
+- .*/
+- *.jpg
+- *.JPG
+- *.jpeg
+- *.gif
+- *.webm
+- *.mp4
+- *.mov
+- proof*/
+- .r1/
+- .m1b/
+- .m2a/
++ remaster/**
++ **/remaster/**
+
+# 9. CONDUITE: excluded everywhere except inside remaster (rule 8 keeps remaster)
+- CONDUITE/
+
+# 10. Remaining image types: only the folders kept in rule 8 contain them
+- *.bmp
+- *.BMP
+- *.png
+- *.PNG
+- *.ktx2
+- *.KTX2
+
+# Windows debug files from local experiments
+- *.pdb

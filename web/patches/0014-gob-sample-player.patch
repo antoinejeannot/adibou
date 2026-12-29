@@ -1,0 +1,471 @@
+diff --git a/engines/gob/inter.h b/engines/gob/inter.h
+index eaed6cb4..37f6a596 100644
+--- a/engines/gob/inter.h
++++ b/engines/gob/inter.h
+@@ -693,10 +693,12 @@ protected:
+ 	bool readSprite(Common::String file, int32 dataVar, int32 size, int32 offset);
+ };
+ 
++class SamplePlayer;
++
+ class Inter_v7 : public Inter_Playtoons {
+ public:
+ 	Inter_v7(GobEngine *vm);
+-	~Inter_v7() override {};
++	~Inter_v7() override;
+ 
+ protected:
+ 	void setupOpcodesDraw() override;
+@@ -783,6 +785,8 @@ protected:
+ 	void o7_vmdGetSoundBuffer();
+ 	void o7_vmdReleaseSoundBuffer();
+ 
++	SamplePlayer *_samplePlayer; ///< adibou-web patch: Musique sound buffers and tracks
++
+ 	void o7_keyFunc(OpFuncParams &params);
+ 	void o7_loadCursor(OpFuncParams &params);
+ 	void o7_printText(OpFuncParams &params);
+diff --git a/engines/gob/inter_v7.cpp b/engines/gob/inter_v7.cpp
+index 7d7caf2c..0cf04329 100644
+--- a/engines/gob/inter_v7.cpp
++++ b/engines/gob/inter_v7.cpp
+@@ -52,6 +52,7 @@
+ #include "gob/resources.h"
+ #include "gob/sound/sound.h"
+ #include "gob/save/saveload.h"
++#include "gob/sampleplayer.h"
+ 
+ namespace Gob {
+ 
+@@ -61,6 +62,11 @@ namespace Gob {
+ #define OPCODEGOB(i, x)   _opcodesGob[i]._OPCODEGOB(OPCODEVER, x)
+ 
+ Inter_v7::Inter_v7(GobEngine *vm) : Inter_Playtoons(vm), _inis(vm), _currentHtmlContext(nullptr) {
++	_samplePlayer = new SamplePlayer(vm);
++}
++
++Inter_v7::~Inter_v7() {
++	delete _samplePlayer;
+ }
+ 
+ void Inter_v7::setupOpcodesDraw() {
+@@ -1590,29 +1596,40 @@ void Inter_v7::o7_draw0xE4() {
+ 	warning("STUB: o7_draw0xE4 (Adibou/Anglais)");
+ }
+ 
++// adibou-web patch: Musique sound tracks. Meanings inferred from the scripts (degob):
++// - 0xE8(var): returns a free track; 0xE9(track, var): 1 when the track has finished
++//   (scripts wait "until finished", and poll tracks 0 to 7), 0 while it plays;
++// - 0xE7(track): stops the track;
++// - 0xE6(buffer, track, a, b): plays a buffer from o7_vmdGetSoundBuffer on the track. The scripts
++//   pass a = 0, 1 or 2 and b = 1 or 2 (village ambiance: a = 2, b = 1; sound effects: a = 0, b = 2;
++//   four instruments together: a = 1, 1, 2, 2, b = 2). Their meaning is unknown: a = 2 may mean
++//   "loop", but BZ_INS20 waits until all 8 tracks have finished, which a looping village ambiance
++//   would block forever. So both are ignored: the sound plays once, centered, at full volume.
+ void Inter_v7::o7_draw0xE6() {
++	uint16 varBuffer = _vm->_game->_script->readVarIndex();
++	uint16 varTrack  = _vm->_game->_script->readVarIndex();
+ 	_vm->_game->_script->readVarIndex();
+ 	_vm->_game->_script->readVarIndex();
+-	_vm->_game->_script->readVarIndex();
+-	_vm->_game->_script->readVarIndex();
+-	warning("STUB: o7_draw0xE6 (Adibou/Musique)");
++	_samplePlayer->play((int32)VAR_OFFSET(varBuffer), (int32)VAR_OFFSET(varTrack));
+ }
+ 
+ void Inter_v7::o7_draw0xE7() {
+-	_vm->_game->_script->readVarIndex();
+-	warning("STUB: o7_draw0xE7 (Adibou/Musique)");
++	_samplePlayer->stop((int32)VAR_OFFSET(_vm->_game->_script->readVarIndex()));
+ }
+ 
+ void Inter_v7::o7_draw0xE8() {
+-	_vm->_game->_script->readVarIndex();
+-	warning("STUB: o7_draw0xE8 (Adibou/Musique)");
++	WRITE_VAR_OFFSET(_vm->_game->_script->readVarIndex(), _samplePlayer->allocTrack());
+ }
+ 
+ void Inter_v7::o7_draw0xE9() {
+-	// Track status query: report the track as finished, so that no script waits for it forever
+-	_vm->_game->_script->readVarIndex();
+-	WRITE_VAR_OFFSET(_vm->_game->_script->readVarIndex(), 1);
+-	warning("STUB: o7_draw0xE9 (Adibou/Musique)");
++	int32 track = (int32)VAR_OFFSET(_vm->_game->_script->readVarIndex());
++	bool finished = _samplePlayer->isFinished(track);
++	WRITE_VAR_OFFSET(_vm->_game->_script->readVarIndex(), finished ? 1 : 0);
++
++	// Some scripts poll this in a tight loop with no input call (BZ_INS20 waits for tracks 0 to 7).
++	// Yield, so that the mixer (driven by the browser's audio callback) can advance.
++	if (!finished)
++		g_system->delayMillis(1);
+ }
+ 
+ void Inter_v7::o7_musiqueTrackStub() {
+@@ -1653,14 +1670,14 @@ void Inter_v7::o7_executeModGetPosition() {
+ }
+ 
+ void Inter_v7::o7_vmdGetSoundBuffer() {
+-	_vm->_game->_script->readValExpr();
+-	_vm->_game->_script->readVarIndex();
+-	warning("STUB: o7_vmdGetSoundBuffer (Adibou/Musique)");
++	// (file, var): decodes the sound of a VMD file into memory, returns a buffer handle (0 on failure)
++	Common::String file = _vm->_game->_script->evalString();
++	uint16 varBuffer = _vm->_game->_script->readVarIndex();
++	WRITE_VAR_OFFSET(varBuffer, _samplePlayer->load(file));
+ }
+ 
+ void Inter_v7::o7_vmdReleaseSoundBuffer() {
+-	_vm->_game->_script->readVarIndex();
+-	warning("STUB: o7_vmdReleaseSoundBuffer (Adibou/Musique)");
++	_samplePlayer->release((int32)VAR_OFFSET(_vm->_game->_script->readVarIndex()));
+ }
+ 
+ 
+diff --git a/engines/gob/module.mk b/engines/gob/module.mk
+index b64b2558..ba4cbe65 100644
+--- a/engines/gob/module.mk
++++ b/engines/gob/module.mk
+@@ -9,6 +9,7 @@ MODULE_OBJS := \
+ 	cmpfile.o \
+ 	console.o \
+ 	databases.o \
++	sampleplayer.o \
+ 	dataio.o \
+ 	dbase.o \
+ 	decfile.o \
+diff --git a/engines/gob/sampleplayer.cpp b/engines/gob/sampleplayer.cpp
+new file mode 100644
+index 00000000..8d428179
+--- /dev/null
++++ b/engines/gob/sampleplayer.cpp
+@@ -0,0 +1,240 @@
++/* ScummVM - Graphic Adventure Engine
++ *
++ * ScummVM is the legal property of its developers, whose names
++ * are too numerous to list here. Please refer to the COPYRIGHT
++ * file distributed with this source distribution.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ *
++ */
++
++#include "common/array.h"
++#include "common/stream.h"
++
++#include "audio/audiostream.h"
++#include "audio/decoders/raw.h"
++
++#include "video/coktel_decoder.h"
++
++#include "gob/gob.h"
++#include "gob/dataio.h"
++#include "gob/sampleplayer.h"
++
++namespace Gob {
++
++namespace {
++// The decoder only exposes the "no autostart" switch to subclasses
++class SoundVMDDecoder : public ::Video::VMDDecoder {
++public:
++	SoundVMDDecoder(Audio::Mixer *mixer) : ::Video::VMDDecoder(mixer, Audio::Mixer::kSFXSoundType) {
++		setAutoStartSound(false);
++	}
++};
++} // End of anonymous namespace
++
++SamplePlayer::SamplePlayer(GobEngine *vm) : _vm(vm) {
++	for (int i = 0; i < kTrackCount; i++) {
++		_trackSample[i] = 0;
++		_reserved[i] = false;
++	}
++}
++
++SamplePlayer::~SamplePlayer() {
++	releaseAll();
++}
++
++int32 SamplePlayer::load(const Common::String &file) {
++	Common::String fileName = file;
++	if (!fileName.contains('.'))
++		fileName += ".VMD";
++
++	Common::SeekableReadStream *stream = _vm->_dataIO->getFile(fileName);
++	if (!stream) {
++		warning("SamplePlayer: cannot open \"%s\"", fileName.c_str());
++		return 0;
++	}
++
++	// Reuse the VMD decoder: with sound enabled and no autostart, each frame queues its audio
++	// slices into the decoder's audio stream, which is then read to the end as PCM.
++	SoundVMDDecoder decoder(_vm->_mixer);
++	if (!decoder.loadStream(stream)) // takes ownership of the stream
++		return 0;
++	decoder.enableSound();
++	if (decoder.hasVideo())
++		decoder.setSurfaceMemory();
++	while (!decoder.endOfVideo())
++		decoder.decodeNextFrame();
++
++	Audio::AudioStream *audio = decoder.getAudioStream();
++	if (!audio) {
++		warning("SamplePlayer: \"%s\" has no sound", fileName.c_str());
++		return 0;
++	}
++
++	Common::Array<int16> pcm;
++	int16 chunk[4096];
++	int count;
++	while ((count = audio->readBuffer(chunk, ARRAYSIZE(chunk))) > 0)
++		for (int i = 0; i < count; i++)
++			pcm.push_back(chunk[i]);
++
++	uint32 bytes = pcm.size() * 2;
++	if (bytes == 0 || !makeRoom(bytes)) {
++		warning("SamplePlayer: \"%s\" not loaded (%u bytes)", fileName.c_str(), bytes);
++		return 0;
++	}
++
++	Sample sample;
++	sample.data = (int16 *)malloc(bytes);
++	if (!sample.data)
++		return 0;
++	memcpy(sample.data, pcm.data(), bytes);
++	sample.samples = pcm.size();
++	sample.rate = audio->getRate();
++	sample.stereo = audio->isStereo();
++	sample.lastUse = ++_useCounter;
++
++	int32 handle = _nextHandle++;
++	_samples.setVal(handle, sample);
++	_totalBytes += bytes;
++
++	debugC(1, kDebugSound, "SamplePlayer: loaded \"%s\" as %d (%u bytes, %u Hz, total %u)",
++	       fileName.c_str(), handle, bytes, sample.rate, _totalBytes);
++	return handle;
++}
++
++bool SamplePlayer::isPlaying(int32 handle) const {
++	for (int i = 0; i < kTrackCount; i++)
++		if (_trackSample[i] == handle && _vm->_mixer->isSoundHandleActive(_handles[i]))
++			return true;
++	return false;
++}
++
++bool SamplePlayer::makeRoom(uint32 bytes) {
++	if (bytes > kMaxBytes)
++		return false;
++
++	while (_totalBytes + bytes > kMaxBytes) {
++		// Free the least recently used buffer that is not playing
++		int32 oldest = 0;
++		uint32 oldestUse = 0xFFFFFFFF;
++		for (const auto &entry : _samples) {
++			if (entry._value.lastUse < oldestUse && !isPlaying(entry._key)) {
++				oldest = entry._key;
++				oldestUse = entry._value.lastUse;
++			}
++		}
++		if (!oldest)
++			return false;
++		freeSample(oldest);
++	}
++	return true;
++}
++
++void SamplePlayer::freeSample(int32 handle) {
++	if (!_samples.contains(handle))
++		return;
++
++	// The mixer reads the buffer in place: stop every track that plays it first
++	for (int i = 0; i < kTrackCount; i++) {
++		if (_trackSample[i] == handle) {
++			_vm->_mixer->stopHandle(_handles[i]);
++			_trackSample[i] = 0;
++		}
++	}
++
++	Sample &sample = _samples.getVal(handle);
++	_totalBytes -= sample.samples * 2;
++	free(sample.data);
++	_samples.erase(handle);
++}
++
++void SamplePlayer::release(int32 handle) {
++	freeSample(handle);
++}
++
++void SamplePlayer::releaseAll() {
++	for (int i = 0; i < kTrackCount; i++) {
++		_vm->_mixer->stopHandle(_handles[i]);
++		_trackSample[i] = 0;
++		_reserved[i] = false;
++	}
++	for (auto &entry : _samples)
++		free(entry._value.data);
++	_samples.clear();
++	_totalBytes = 0;
++}
++
++int32 SamplePlayer::allocTrack() {
++	// From the top down: the village ambiance plays on the fixed tracks 1 and 2
++	for (int i = kTrackCount - 1; i >= 0; i--) {
++		if (!_reserved[i] && !_vm->_mixer->isSoundHandleActive(_handles[i])) {
++			_reserved[i] = true;
++			return i;
++		}
++	}
++
++	// All tracks busy: take one over, round robin
++	static int next = 0;
++	int track = next;
++	next = (next + 1) % kTrackCount;
++	stop(track);
++	_reserved[track] = true;
++	return track;
++}
++
++void SamplePlayer::play(int32 handle, int32 track) {
++	if (track < 0 || track >= kTrackCount)
++		return;
++
++	stop(track);
++
++	if (!_samples.contains(handle))
++		return;
++
++	Sample &sample = _samples.getVal(handle);
++	sample.lastUse = ++_useCounter;
++
++	byte flags = Audio::FLAG_16BITS;
++#ifdef SCUMM_LITTLE_ENDIAN
++	flags |= Audio::FLAG_LITTLE_ENDIAN;
++#endif
++	if (sample.stereo)
++		flags |= Audio::FLAG_STEREO;
++
++	Audio::AudioStream *stream = Audio::makeRawStream((const byte *)sample.data, sample.samples * 2,
++	                                                  sample.rate, flags, DisposeAfterUse::NO);
++	_vm->_mixer->playStream(Audio::Mixer::kSFXSoundType, &_handles[track], stream);
++	_trackSample[track] = handle;
++
++	debugC(1, kDebugSound, "SamplePlayer: track %d plays %d", track, handle);
++}
++
++void SamplePlayer::stop(int32 track) {
++	if (track < 0 || track >= kTrackCount)
++		return;
++
++	_vm->_mixer->stopHandle(_handles[track]);
++	_trackSample[track] = 0;
++	_reserved[track] = false;
++}
++
++bool SamplePlayer::isFinished(int32 track) const {
++	if (track < 0 || track >= kTrackCount)
++		return true;
++
++	return !_vm->_mixer->isSoundHandleActive(_handles[track]);
++}
++
++} // End of namespace Gob
+diff --git a/engines/gob/sampleplayer.h b/engines/gob/sampleplayer.h
+new file mode 100644
+index 00000000..251e09af
+--- /dev/null
++++ b/engines/gob/sampleplayer.h
+@@ -0,0 +1,84 @@
++/* ScummVM - Graphic Adventure Engine
++ *
++ * ScummVM is the legal property of its developers, whose names
++ * are too numerous to list here. Please refer to the COPYRIGHT
++ * file distributed with this source distribution.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ *
++ */
++
++#ifndef GOB_SAMPLEPLAYER_H
++#define GOB_SAMPLEPLAYER_H
++
++#include "common/hashmap.h"
++#include "common/str.h"
++
++#include "audio/mixer.h"
++
++namespace Gob {
++
++class GobEngine;
++
++/**
++ * Sound buffers and tracks of Adibou 2 / Musique (adibou-web patch).
++ *
++ * The scripts load the sound of a VMD file into a buffer (o7_vmdGetSoundBuffer), get a free
++ * track (0xE8), play a buffer on a track (0xE6), poll the track (0xE9), stop it (0xE7) and
++ * release the buffer (o7_vmdReleaseSoundBuffer). Buffers hold decoded 16-bit PCM. Their total
++ * size is capped: the least recently used buffers that are not playing are freed first.
++ */
++class SamplePlayer {
++public:
++	static const int kTrackCount = 8;            ///< The scripts poll tracks 0 to 7
++	static const uint32 kMaxBytes = 24 << 20;    ///< Cap on the decoded PCM kept in memory
++
++	SamplePlayer(GobEngine *vm);
++	~SamplePlayer();
++
++	int32 load(const Common::String &file);      ///< Buffer handle (> 0), or 0 on failure
++	void release(int32 handle);
++	int32 allocTrack();
++	void play(int32 handle, int32 track);
++	void stop(int32 track);
++	bool isFinished(int32 track) const;
++	void releaseAll();
++
++private:
++	struct Sample {
++		int16 *data = nullptr;
++		uint32 samples = 0;                      ///< Count of int16 values (both channels)
++		uint16 rate = 0;
++		bool stereo = false;
++		uint32 lastUse = 0;
++	};
++
++	GobEngine *_vm;
++	Common::HashMap<int32, Sample> _samples;
++	int32 _nextHandle = 1;
++	uint32 _totalBytes = 0;
++	uint32 _useCounter = 0;
++
++	Audio::SoundHandle _handles[kTrackCount];
++	int32 _trackSample[kTrackCount];             ///< Buffer played by each track, 0 if none
++	bool _reserved[kTrackCount];                 ///< Returned by allocTrack(), not played yet
++
++	bool isPlaying(int32 handle) const;
++	bool makeRoom(uint32 bytes);
++	void freeSample(int32 handle);
++};
++
++} // End of namespace Gob
++
++#endif // GOB_SAMPLEPLAYER_H

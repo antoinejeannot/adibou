@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>CarBou native spike</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font: 13px/1.3 system-ui, sans-serif; color: #fff; touch-action: none; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 8px; top: 8px; background: rgba(0,0,0,.55); padding: 6px 8px; border-radius: 6px; white-space: pre; pointer-events: none; max-width: 60vw; }
+  #bar { position: fixed; right: 8px; top: 8px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 50vw; }
+  #bar button, #bar select { font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 0; background: rgba(255,255,255,.85); }
+  #bar button.on { background: #ffd24a; }
+  #pads { position: fixed; inset: auto 0 0 0; display: none; justify-content: space-between; padding: 0 18px 22px; pointer-events: none; }
+  #pads.on { display: flex; }
+  .pad { display: flex; gap: 14px; pointer-events: auto; }
+  .pad div { width: 92px; height: 92px; border-radius: 50%; background: rgba(255,255,255,.35); display: grid; place-items: center; font-size: 38px; }
+  .pad div.down { background: rgba(255,210,74,.8); }
+</style>
+</head>
+<body>
+<div id="hud">loading…</div>
+<div id="bar">
+  <select id="module"></select>
+  <button id="mOrbit" class="on">Orbit</button>
+  <button id="mFly">Fly</button>
+  <button id="mDrive">Drive</button>
+  <button id="tRoute">ROUTE.DDD</button>
+  <button id="tPaths">Paths/Quads</button>
+</div>
+<div id="pads">
+  <div class="pad"><div id="pLeft">◀</div><div id="pRight">▶</div></div>
+  <div class="pad"><div id="pBrake">▼</div><div id="pGas">▲</div></div>
+</div>
+<script type="module" src="/src/viewer/main.ts"></script>
+</body>
+</html>

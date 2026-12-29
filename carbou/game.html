@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>CarBou</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #stage { position: fixed; overflow: hidden; }
+  #stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+  #world { image-rendering: -webkit-optimize-contrast; image-rendering: pixelated; }
+  #stage #world.windshield { top: 10%; height: 60% !important; }
+  #cockpit { image-rendering: auto; }
+  #hd { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); z-index: 3;
+        min-width: 44px; min-height: 36px; border: 1px solid #fff; border-radius: 4px; background: #222; color: #fff; font: 700 12px system-ui; }
+  #remaster { position: absolute; z-index: 3; top: max(6px, env(safe-area-inset-top)); right: calc(56px + max(6px, env(safe-area-inset-right)));
+    display: flex; padding: 3px; border: 1px solid #fff9; background: #192941ee; border-radius: 22px; color: white; font: bold 12px system-ui; }
+  #remaster span { padding: 6px 10px; border-radius: 18px; }
+  #remaster[aria-pressed="true"] { right: max(6px, env(safe-area-inset-right)); }
+  #remaster[aria-pressed="true"] span:last-child, #remaster[aria-pressed="false"] span:first-child { color: #17213a; background: #ffda67; }
+  #remaster:disabled { opacity: .65; }
+  #stage canvas[hidden] { display:none; }
+  #hd[aria-pressed="true"] { background: #fff; color: #222; }
+  /* touch pads, in 640x480 stage units (percentages): lower corners of the windshield */
+  .pad { position: absolute; width: 11%; height: 14.7%; border-radius: 50%; background: rgba(255,255,255,.28); border: 2px solid rgba(255,255,255,.55);
+         display: grid; place-items: center; color: #fff; font: 700 4vmin system-ui, sans-serif; z-index: 2; }
+  .pad.down { background: rgba(255,210,74,.75); }
+  #pLeft { left: 1.5%; top: 45%; } #pRight { left: 14%; top: 45%; }
+  #pBrake { right: 14%; top: 45%; } #pGas { right: 1.5%; top: 45%; }
+  #hud { position: fixed; left: 6px; top: 6px; color: #fff; background: rgba(0,0,0,.55); font: 12px/1.3 ui-monospace, monospace; white-space: pre; padding: 4px 6px; border-radius: 4px; pointer-events: none; z-index: 5; }
+  #hud:empty { display: none; }
+  #exit { display: none; position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); background: rgba(0,0,0,.75); color: #fff; font: 20px system-ui; padding: 14px 18px; border-radius: 10px; z-index: 6; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <button id="remaster" type="button" aria-label="Remaster" aria-pressed="false"><span>Original</span><span>Remaster</span></button>
+  <button id="hd" type="button" aria-label="Haute définition (HD)" aria-pressed="false">HD</button>
+  <div class="pad" id="pLeft">◀</div><div class="pad" id="pRight">▶</div>
+  <div class="pad" id="pBrake">▼</div><div class="pad" id="pGas">▲</div>
+</div>
+<div id="hud"></div>
+<div id="exit"></div>
+<script type="module" src="/src/game/main.ts"></script>
+</body>
+</html>

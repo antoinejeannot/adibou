@@ -1,0 +1,10 @@
+--- a/config/head-inject.html
++++ b/config/head-inject.html
+@@ -1,6 +1,7 @@
+   <!-- Adibou 2 web additions (injected by scripts/package.sh) -->
+   <script src="remote-log.js"></script>
+   <script src="audio-keepalive.js"></script>
++  <script src="recvoc.js"></script>
+   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+   <meta name="apple-mobile-web-app-capable" content="yes">
+   <meta name="mobile-web-app-capable" content="yes">

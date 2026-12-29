@@ -1,0 +1,20 @@
+--- a/tools/driver.mjs
++++ b/tools/driver.mjs
+@@ -27,6 +27,9 @@
+   args: chrome ? ['--autoplay-policy=no-user-gesture-required'] : ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+   viewport: { width: 1024, height: 768 }, hasTouch: touch,
+ };
++// --chromearg=FLAG (repeatable): extra Chrome flags, e.g. a fake microphone fed from a WAV.
++opts.args.push(...process.argv.filter(a => a.startsWith('--chromearg=')).map(a => a.slice(12)));
++if (process.argv.includes('--mic')) opts.permissions = ['microphone'];
+ const wk = process.argv.includes('--webkit');
+ const vpArg = process.argv.find(a => a.startsWith('--viewport='));
+ if (vpArg) { const [w, h] = vpArg.split('=')[1].split('x').map(Number); opts.viewport = { width: w, height: h }; }
+@@ -86,6 +89,7 @@
+       else if (c === 'move') { const [x, y] = await toPage(+a[0], +a[1]); await page.mouse.move(x, y, { steps: 15 }); } // move X Y: mouse hover, no button
+       else if (c === 'shot') await page.screenshot({ path: path.join(dir, a[0] + '.png') });
+       else if (c === 'reload') await page.reload();
++      else if (c === 'clearcache') { const cdp = await page.context().newCDPSession(page); await cdp.send('Network.clearBrowserCache'); }
+       else if (c === 'goto') await page.goto(a[0]);
+       else if (c === 'eval') L(`[eval] ${JSON.stringify(await page.evaluate(a.join(' ')))}`);
+       else if (c === 'quit') { await ctx.close(); process.exit(0); }

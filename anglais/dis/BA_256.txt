@@ -1,0 +1,199 @@
+Version (script behaviour): 52
+Version (IM/EX loading): 2
+IM file suffix: 0
+EX file suffix: 0
+Game texts: None
+Resources: 3, starting at 0x000006BF
+# of variables: 12835 (51340 bytes)
+# of named functions: 6
+AnimDataSize: 20 bytes
+Text center code starts at: 0x0000
+Script code starts at: 0x0080
+-----
+00000128:sub_128_BEGIN {
+00000133:	o6_createSprite(10, 640, 480, 0);
+00000142:	o6_createSprite(11, 640, 480, 0);
+00000151:	o1_loadFont("MESCA12.LET", 0);
+00000168:	oPlaytoons_openItk("appbou2.ITK");
+00000184:	o1_fillRect(101, 0, 0, 640, 480, 0);
+00000204:	o1_keyFunc(1);
+00000207:	o1_palLoad(0, 61);
+00000213:	o1_palLoad(0, 61);
+00000219:	o1_loadSpriteToPos(30000, 0, 0, 0, 11);
+00000230:	o1_loadSpriteToPos(30001, 100, 80, 0, 10);
+00000241:	o1_copySprite(10, 101, 0, 0, 640, 480, 0, 0, 0);
+00000268:	var32_704 = var32_16388;
+00000276:	switch (var32_704) {
+00000276:	case 0:
+00000288:		var8_6764 = "Pour jouer avec";
+00000310:		var8_6844 = "cette nouvelle application,";
+00000344:		var8_6924 = "tu dois d'abord sortir d'Adibou";
+00000382:		var8_7004 = "et installer le disque";
+00000411:		var8_7084 = "Environnement";
+00000431:		var8_7164 = "fourni avec cette application !";
+00000469:		var8_7244 = "";
+00000476:		var8_7324 = "Clique sur oui !";
+00000499:		var8_7404 = "OUI";
+00000508:		break;
+00000508:	case 1:
+00000508:	case 2:
+00000508:	case 3:
+00000508:	case 4:
+00000508:	case 5:
+00000529:		var8_6764 = "";
+00000536:		var8_6844 = "";
+00000543:		var8_6924 = "";
+00000550:		var8_7004 = "";
+00000557:		var8_7084 = "";
+00000564:		var8_7164 = "";
+00000571:		var8_7244 = "";
+00000578:		var8_7324 = "";
+00000585:		var8_7404 = "OK";
+00000593:		break;
+00000593:	default:
+00000600:		var8_6764 = "";
+00000607:		var8_6844 = "";
+00000614:		var8_6924 = "";
+00000621:		var8_7004 = "";
+00000628:		var8_7084 = "";
+00000635:		var8_7164 = "";
+00000642:		var8_7244 = "";
+00000649:		var8_7324 = "";
+00000656:		var8_7404 = "OK";
+00000664:		break;
+00000664:	}
+00000665:	var32_928 = 1;
+00000672:	repeat {
+00000677:		var8_6684 = (&var8_6684[{var32_928} of 10]);
+00000691:		var32_2868 = 360;
+00000699:		var32_2872 = 102+var32_928*20;
+00000713:		var32_2876 = 16;
+00000720:		var32_2880 = 93+10;
+00000730:		var32_2884 = 0;
+00000737:		sub_1260_PRINTFC();
+00000740:		var32_928 = var32_928+1;
+00000750:	} until (var32_928>8);
+00000759:	var8_6684 = (&var8_7404);
+00000767:	var32_2868 = 360;
+00000775:	var32_2872 = 305;
+00000783:	var32_2876 = 16;
+00000790:	var32_2880 = 93+10;
+00000800:	var32_2884 = 0;
+00000807:	sub_1260_PRINTFC();
+00000810:	o1_keyFunc(1);
+00000813:	o2_removeHotspot(-1);
+00000817:	var8_4524 = "NWINSTLX";
+00000832:	sub_1182_communnivoix();
+00000835:	sub_1327_Normal();
+00000838:	repeat {
+00000843:		_hotspots->evaluate()(1053) {
+00000843:			set_hotspot_count(3);
+00000843:			set_hotspot_properties(handleMouse=2, duration=8, leaveWinIndex=0, hotspotIndex1=1, hotspotIndex2=0, needRecalc=0)
+00000843:			add_hotspot(0, 130, 1062, 640, 480, 1, 1, 0, 0, 0, 0, 1082);
+00000843:			add_hotspot(1, 129, 1095, 268, 290, 190, 49, 7181, 255, 0, 1116, 1120);
+00000843:			add_hotspot(2, 194, 160, 1148, 0, 0, 640, 480, 0, 1, 1, 0, 1168);
+00000843:		}
+00000845:	} until (var32_1164==255);
+00000855:	var8_4524 = "RIEN";
+00000866:	sub_1182_communnivoix();
+00000869:	sub_1466_Clic();
+00000872:	o1_copySprite(11, 101, 0, 0, 196, 49, 266, 292, 0);
+00000900:	var8_6684 = (&var8_7404);
+00000908:	var32_2868 = 362;
+00000916:	var32_2872 = 307;
+00000924:	var32_2876 = 16;
+00000931:	var32_2880 = 93+10;
+00000941:	var32_2884 = 0;
+00000948:	sub_1260_PRINTFC();
+00000951:	o1_keyFunc(100);
+00000954:	repeat {
+00000959:		o1_keyFunc(1);
+00000961:	} until (var32_16==0);
+00000970:	o1_copySprite(10, 101, 0, 0, 640, 480, 0, 0, 0);
+00000997:	o1_keyFunc(100);
+00001000:	o1_freeFont(0);
+00001003:	oPlaytoons_freeSprite(10);
+00001006:	oPlaytoons_freeSprite(11);
+00001009:	o2_closeItk();
+00001011:	sub_1606_Wait();
+00001014:	o1_fillRect(101, 0, 0, 640, 480, 0);
+00001034:	o1_keyFunc(1);
+00001037:	o1_palLoad(0, 61);
+00001043:	o1_loadSpriteToPos(30002, 0, 0, 1, -1);
+00001053:}
+
+00001182:sub_1182_communnivoix {
+00001187:	if ((&var8_4524)!="") {
+00001199:		o4_playVmdOrMusic((&var8_4524), -1, -1, 0, -10, 0, 256, -1, 0);
+00001230:		o4_playVmdOrMusic((&var8_4524), -1, -1, -1, -7, 0, 0, 0, 0);
+00001259:	}
+00001260:}
+
+00001260:sub_1260_PRINTFC {
+00001265:	push(var32_1140, 4);
+00001272:	var32_1140 = var32_2884;
+00001280:	o5_istrlen(var8_6684, var32_1140);
+00001288:	o2_printText(var32_2868-var32_1140/2, var32_2872, var32_2876, var32_2880, var32_2884, "", var8_6684);
+00001322:	pop(var32_1140);
+00001327:}
+
+00001327:sub_1327_Normal {
+00001332:	o7_setCursorToLoadFromExec(0, "MAINORMAL");
+00001349:	o7_setCursorToLoadFromExec(1, "MAINDOIGT");
+00001366:	o7_setCursorToLoadFromExec(2, "MAINCLIC");
+00001382:	o7_setCursorToLoadFromExec(4, "WAIT");
+00001394:	o7_setCursorToLoadFromExec(10, "MAINORMAL");
+00001411:	o1_initCursorAnim(0, 0, 0, 0);
+00001422:	o1_initCursorAnim(1, 0, 0, 0);
+00001433:	o1_initCursorAnim(2, 0, 0, 0);
+00001444:	o1_initCursorAnim(4, 0, 0, 0);
+00001455:	o1_initCursorAnim(10, 0, 0, 0);
+00001466:	o1_animateCursor();
+00001466:}
+
+00001466:sub_1466_Clic {
+00001471:	o7_setCursorToLoadFromExec(0, "MAINCLIC");
+00001487:	o7_setCursorToLoadFromExec(1, "MAINCLIC");
+00001503:	o7_setCursorToLoadFromExec(2, "MAINCLIC");
+00001519:	o7_setCursorToLoadFromExec(4, "MAINCLIC");
+00001535:	o7_setCursorToLoadFromExec(10, "MAINCLIC");
+00001551:	o1_initCursorAnim(0, 0, 0, 0);
+00001562:	o1_initCursorAnim(1, 0, 0, 0);
+00001573:	o1_initCursorAnim(2, 0, 0, 0);
+00001584:	o1_initCursorAnim(4, 0, 0, 0);
+00001595:	o1_initCursorAnim(10, 0, 0, 0);
+00001606:	o1_animateCursor();
+00001606:}
+
+00001606:sub_1606_Wait {
+00001611:	o7_setCursorToLoadFromExec(0, "WAIT");
+00001623:	o7_setCursorToLoadFromExec(1, "WAIT");
+00001635:	o7_setCursorToLoadFromExec(2, "WAIT");
+00001647:	o7_setCursorToLoadFromExec(4, "WAIT");
+00001659:	o7_setCursorToLoadFromExec(10, "WAIT");
+00001671:	o1_initCursorAnim(0, 0, 0, 0);
+00001682:	o1_initCursorAnim(1, 0, 0, 0);
+00001693:	o1_initCursorAnim(2, 0, 0, 0);
+00001704:	o1_initCursorAnim(4, 0, 0, 0);
+00001715:	o1_initCursorAnim(10, 0, 0, 0);
+00001726:	o1_animateCursor();
+00001726:}
+
+00001082:sub_1082 {
+00001087:	var32_928 = var32_928;
+00001094:}
+
+00001116:sub_1116 {
+00001116:}
+
+00001120:sub_1120 {
+00001125:	if (var32_64==255) {
+00001138:		var32_1164 = 255;
+00001145:	}
+00001146:}
+
+00001168:sub_1168 {
+00001173:	var8_4524 = "";
+00001180:	sub_1182_communnivoix();
+00001182:}
+

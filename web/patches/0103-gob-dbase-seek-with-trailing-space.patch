@@ -1,0 +1,22 @@
+diff --git a/engines/gob/dbase.cpp b/engines/gob/dbase.cpp
+index df865fa5..5201489c 100644
+--- a/engines/gob/dbase.cpp
++++ b/engines/gob/dbase.cpp
+@@ -420,6 +420,17 @@ void dBase::findNextMatchingRecord() {
+ 			if (pattern.maxLength > 0)
+ 				fieldValue = fieldValue.substr(0, pattern.maxLength);
+ 
++			// A dBase SEEK compares with the key padded with spaces: a trailing space in the query
++			// ends the word ("Son " finds "Son", not "Sonata"). getString() strips that padding, so
++			// pad it back. Queries without a trailing space keep the exact comparison.
++			if (pattern.pattern.hasSuffix(" ") && _fields[pattern.fieldIndex].type == kTypeString) {
++				Common::String padded = fieldValue;
++				while (padded.size() < pattern.pattern.size())
++					padded += ' ';
++				if (padded.hasPrefix(pattern.pattern))
++					continue;
++			}
++
+ 			if (fieldValue != pattern.pattern) {
+ 				match = false;
+ 				break;

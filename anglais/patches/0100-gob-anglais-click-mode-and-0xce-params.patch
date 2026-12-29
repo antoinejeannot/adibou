@@ -1,0 +1,45 @@
+diff --git a/engines/gob/inter.h b/engines/gob/inter.h
+index eaed6cb4..08c3769f 100644
+--- a/engines/gob/inter.h
++++ b/engines/gob/inter.h
+@@ -708,6 +708,7 @@ protected:
+ 	void xorObfuscate(byte *str, int len);
+ 	void xorDeobfuscate(byte *str, int len);
+ 
++	bool isAnglaisMachineQuery();
+ 	void o7_draw0x0C();
+ 	void o7_setCursorToLoadFromExec();
+ 	void o7_freeMult();
+diff --git a/engines/gob/inter_v7.cpp b/engines/gob/inter_v7.cpp
+index 7d7caf2c..320a94fb 100644
+--- a/engines/gob/inter_v7.cpp
++++ b/engines/gob/inter_v7.cpp
+@@ -179,8 +179,20 @@ void Inter_v7::setupOpcodesGob() {
+ 	OPCODEGOB(782, o7_dummy);
+ }
+ 
++bool Inter_v7::isAnglaisMachineQuery() {
++	const Common::String &tot = _vm->_game->_curTotFile;
++	return _vm->getGameType() == kGameTypeAdibou2 && _vm->_dataIO->hasFile("BA_LIB.TOT") &&
++	       (tot.equalsIgnoreCase("INTRO_AP.TOT") || tot.hasPrefixIgnoreCase("BA_"));
++}
++
+ void Inter_v7::o7_draw0x0C() {
+ 	WRITE_VAR(11, 0);
++	// Adibou 2 "Anglais" reads its machine type from VAR(17) when PROJET.PHO has no "Machine":
++	// 0 = PC (speech recognition), 1 = Mac ("click and record"). Only Anglais has BA_LIB.TOT, and
++	// it calls this from INTRO_AP.TOT or BA_*.TOT. Every other caller keeps VAR(17) as it was.
++	// There is no speech recognition here: Anglais plays in click mode.
++	if (isAnglaisMachineQuery())
++		WRITE_VAR(17, 1);
+ }
+ 
+ void Inter_v7::o7_keyFunc(OpFuncParams &params) {
+@@ -1549,6 +1561,7 @@ void Inter_v7::o7_draw0xCE() {
+ 	_vm->_game->_script->readVarIndex();
+ 	_vm->_game->_script->readVarIndex();
+ 	_vm->_game->_script->readVarIndex();
++	_vm->_game->_script->readVarIndex();
+ 	warning("STUB: o7_draw0xCE (Adibou/Anglais)");
+ }
+ void Inter_v7::o7_draw0xDC() {

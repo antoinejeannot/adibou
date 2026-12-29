@@ -1,0 +1,18 @@
+diff --git a/engines/gob/videoplayer.cpp b/engines/gob/videoplayer.cpp
+index e10e6e50..89872d78 100644
+--- a/engines/gob/videoplayer.cpp
++++ b/engines/gob/videoplayer.cpp
+@@ -424,6 +424,13 @@ void VideoPlayer::waitSoundEnd(int slot) {
+ 
+ bool VideoPlayer::lastFrameReached(Video &video, Properties &properties) {
+ 	if (_vm->getGameType() == kGameTypeAdibou2 || _vm->getGameType() == kGameTypeAdi4) {
++		// adibou-web patch: the script sometimes asks for a frame past the end of the
++		// video (e.g. frames 0..279, lastFrame 280). The decoder cannot go further, and
++		// playFrame() then moves startFrame back, so the loop in play() never ends and
++		// the game hangs. Stop at the end of the video instead.
++		if (video.decoder->endOfVideo() && !video.live &&
++				properties.startFrame >= (int32)(video.decoder->getFrameCount() - 1))
++			return true;
+ 		return properties.startFrame >= properties.lastFrame;
+ 	} else {
+ 		return (properties.startFrame == properties.lastFrame ||

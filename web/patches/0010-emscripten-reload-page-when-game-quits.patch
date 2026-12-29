@@ -1,0 +1,36 @@
+--- a/backends/platform/sdl/emscripten/emscripten.cpp
++++ b/backends/platform/sdl/emscripten/emscripten.cpp
+@@ -155,9 +155,9 @@
+ 
+ bool OSystem_Emscripten::hasFeature(Feature f) {
+ 	if (f == kFeatureFullscreenMode)
+-		return true;
+-	if (f == kFeatureNoQuit)
+ 		return true;
++	// adibou-web patch: no kFeatureNoQuit. When the game quits normally (Adibou's "goodbye"),
++	// scummvm_main() returns and main() reloads the page, instead of showing the launcher.
+ 	if (f == kFeatureVirtualKeyboard)
+ 		return true;
+ 	return OSystem_POSIX::hasFeature(f);
+--- a/backends/platform/sdl/emscripten/emscripten-main.cpp
++++ b/backends/platform/sdl/emscripten/emscripten-main.cpp
+@@ -19,6 +19,9 @@
+  *
+  */
+ 
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h> // adibou-web patch: EM_ASM below (before scummsys.h, like emscripten.cpp)
++#endif
+ #include "common/scummsys.h"
+ 
+ #if defined(__EMSCRIPTEN__) 
+@@ -45,6 +48,9 @@
+ 	// Free OSystem
+ 	g_system->destroy();
+ 
++	// adibou-web patch: the game quit; start again (the page autostarts it) rather than stop.
++	EM_ASM({ location.reload(); });
++
+ 	return res;
+ }
+ #endif

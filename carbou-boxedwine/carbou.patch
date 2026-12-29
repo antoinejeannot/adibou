@@ -1,0 +1,246 @@
+--- a/engines/gob/inter.h
++++ b/engines/gob/inter.h
+@@ -819,6 +819,10 @@
+ 	void o7_gob0x201(OpGobParams &params);
+ 	void o7_getFreeDiskSpace(OpGobParams &params);
+ 	void o7_calculator(OpGobParams &params);
++#ifdef __EMSCRIPTEN__
++	void o7_callSub(OpFuncParams &params);
++	void o7_carBou(OpGobParams &params);
++#endif
+ 	void o7_dummy(OpGobParams &params);
+ 
+ private:
+--- a/engines/gob/inter_v7.cpp
++++ b/engines/gob/inter_v7.cpp
+@@ -25,6 +25,9 @@
+  *
+  */
+ 
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
+ #include "common/config-manager.h"
+ #include "common/endian.h"
+ #include "common/archive.h"
+@@ -145,6 +148,9 @@
+ 
+ void Inter_v7::setupOpcodesFunc() {
+ 	Inter_Playtoons::setupOpcodesFunc();
++#ifdef __EMSCRIPTEN__
++	OPCODEFUNC(0x00, o7_callSub);
++#endif
+ 	OPCODEFUNC(0x03, o7_loadCursor);
+ 	OPCODEFUNC(0x14, o7_keyFunc);
+ 	OPCODEFUNC(0x11, o7_printText);
+@@ -172,6 +178,11 @@
+ 	OPCODEGOB(420, o7_ansiToOEM);
+ 	OPCODEGOB(421, o7_oemToANSI);
+ 	OPCODEGOB(457, o7_calculator);
++#ifdef __EMSCRIPTEN__
++	OPCODEGOB(500, o7_carBou);
++	OPCODEGOB(501, o7_carBou);
++	OPCODEGOB(504, o7_carBou);
++#endif
+ 	OPCODEGOB(512, o7_setDBStringEncoding);
+ 	OPCODEGOB(513, o7_gob0x201);
+ 	OPCODEGOB(600, o7_getFreeDiskSpace);
+@@ -185,6 +196,10 @@
+ 
+ void Inter_v7::o7_keyFunc(OpFuncParams &params) {
+ 	int16 cmd = _vm->_game->_script->readInt16();
++#ifdef __EMSCRIPTEN__
++	if (_vm->_game->_script->pos() == 297 && _vm->isCurrentTot("INTRO_AP.TOT") && EM_ASM_INT({return !!window.carBouReturn;}))
++		WRITE_VAR(7073, 1); // Deroulement: enter Conduite after rebuilding the scene.
++#endif
+ 
+ 	if (cmd >= 0)
+ 		_vm->_draw->blitInvalidated();
+@@ -379,6 +394,17 @@
+ void Inter_v7::o7_logString() {
+ 	Common::String str0 = _vm->_game->_script->evalString();
+ 	Common::String str1 = _vm->_game->_script->evalString();
++#ifdef __EMSCRIPTEN__
++	if (_vm->getGameType() == kGameTypeAdibou2 && _vm->isCurrentTot("INTRO.TOT") &&
++			_vm->_game->_script->pos() == 507 && VAR(4205) == 1 && EM_ASM_INT({return !!window.carBouReturn;})) {
++		byte child[88];
++		EM_ASM({ HEAPU8.set(window.carBouReturn.child, $0); }, child);
++		_vm->_saveLoad->saveFromRaw("DATA/enfant.inf", child, sizeof(child), 0);
++		setCurrentCDPath("sciences");
++		WRITE_VAR(4205, 3); // LanceAppli
++		WRITE_VAR(4206, 5);
++	}
++#endif
+ 
+ 	TimeDate t;
+ 	_vm->_system->getTimeAndDate(t);
+@@ -466,6 +492,14 @@
+ 	Common::String function = _vm->_game->_script->evalString();
+ 
+ 	int16 param = _vm->_game->_script->readValExpr();
++
++#ifdef __EMSCRIPTEN__
++	if (_vm->_game->_script->pos() == 3532 && function == "bou IsValidAppli" &&
++			_vm->isCurrentTot("INTRO_AP.TOT") && EM_ASM_INT({ return !!window.carBouReturn; })) {
++		WRITE_VAR(548, 1); // The application was already running when it launched the car.
++		return;
++	}
++#endif
+ 
+ 	if (!tot.contains('.'))
+ 		tot += ".TOT";
+@@ -1951,6 +1985,13 @@
+ 	int32 size   = -1;
+ 	int16 handle = 1;
+ 	SaveLoad::SaveMode mode = _vm->_saveLoad->getSaveMode(file.c_str());
++#ifdef __EMSCRIPTEN__
++	if (_vm->getGameType() == kGameTypeAdibou2 && _vm->isCurrentTot("INTRO_AP.TOT") &&
++			EM_ASM_INT({ return window.carBouEnabled === true; }) &&
++			(file.equalsIgnoreCase("CARON.BOU") || file.equalsIgnoreCase("CARBOU.EXE") || file.equalsIgnoreCase("CARBOU.C3D"))) {
++		size = 1;
++	} else
++#endif
+ 	if (_vm->getGameType() == kGameTypeAdibou2 && file.compareToIgnoreCase("CARON.BOU") == 0) {
+ 		// WORKAROUND to disable the 3D driving activity in Adibou2/Sciences (not supported in ScummVM)
+ 		size = -1;
+@@ -1969,6 +2010,14 @@
+ 
+ 	debugC(2, kDebugFileIO, "Requested size of file \"%s\": %d",
+ 		   file.c_str(), size);
++#ifdef __EMSCRIPTEN__
++	// French Sciences: skip the level dialog and rejoin before opcode 501.
++	if (_vm->_game->_script->pos() == 921 && file.equalsIgnoreCase("CARBOU.PHO") &&
++			_vm->isCurrentTot("INTRO_AP.TOT") && params.cmdCount == 85 && EM_ASM_INT({return !!window.carBouReturn;})) {
++		_vm->_game->_script->seek(1618);
++		params.counter = 42;
++	}
++#endif
+ 
+ 	WRITE_VAR_OFFSET(varOff, handle);
+ 	if (_vm->getGameType() == kGameTypeAdibou2 && _vm->isCurrentTot("BE_CD.TOT")) {
+@@ -2602,8 +2651,71 @@
+ 	// Those copies are a no-op in ScummVM, so we just return a value high enough to make the game scripts happy.
+ 	uint16 varIndex = _vm->_game->_script->readUint16();
+ 	WRITE_VAR(varIndex, 1000000000); // HACK
++}
++
++#ifdef __EMSCRIPTEN__
++void Inter_v7::o7_callSub(OpFuncParams &params) {
++	Script *script = _vm->_game->_script;
++	// Returning to Sciences must not clear the current session's exercise and driving history.
++	if (script->pos() == 3481 && script->peekUint16() == 12488 &&
++			_vm->isCurrentTot("INTRO_AP.TOT") && EM_ASM_INT({ return !!window.carBouReturn; })) {
++		script->skip(2); // RAZSession
++		return;
++	}
++	o1_callSub(params);
+ }
+ 
++EM_ASYNC_JS(bool, launchCarBou, (int32 *data, byte *child, byte *vehicle), {
++	if (window.carBouReturn) {
++		HEAPU8.set(window.carBouReturn.vehicle, vehicle);
++		HEAP32.set(window.carBouReturn.result, data >> 2);
++		console.log("Sciences received CarBou", window.carBouReturn.result.join(","));
++		window.carBouReturn = null;
++		sessionStorage.removeItem("drive");
++		return true;
++	}
++	const input = Array.from(HEAP32.subarray(data >> 2, (data >> 2) + 8));
++	try {
++		const state = {input, child:Array.from(HEAPU8.subarray(child, child+88)),
++			vehicle:Array.from(HEAPU8.subarray(vehicle, vehicle+40))};
++		await new Promise((ok,fail) => FS.syncfs(false, err => err ? fail(err) : ok()));
++		sessionStorage.setItem("drive", JSON.stringify(state));
++		location.replace("car.html");
++		await new Promise(() => {});
++	} catch (err) {
++		console.error(err);
++		return false;
++	}
++});
++
++void Inter_v7::o7_carBou(OpGobParams &params) {
++	_vm->_game->_script->skip(2 * params.paramCount);
++	if (_vm->getGameType() != kGameTypeAdibou2 || !_vm->isCurrentTot("INTRO_AP.TOT"))
++		return;
++	if (params.extraData == 500) {
++		WRITE_VAR(17, EM_ASM_INT({ return window.carBouEnabled === true; }));
++		return;
++	}
++	if (params.extraData != 501 || !EM_ASM_INT({ return window.carBouEnabled === true; }))
++		return;
++	const char *input[] = {"Firsttime", "Lieu", "Essence", "Klaxon", "CouleurVoiture", "EtatVoiture", "Maquette", "Niveau"};
++	const char *output[] = {"Niveau", "EtatVoiture", "Essence", "Temps", "Distance", "QuitteVolontaire", "Lieu"};
++	int32 data[8];
++	for (int i = 0; i < 8; ++i) {
++		Common::String value;
++		_inis.getValue(value, "CARBOU.PHO", false, "DEV", input[i], "0");
++		data[i] = strtol(value.c_str(), nullptr, 10);
++	}
++	// The script reads numeric variables, including the integer part of Distance.
++	int32 cancelled[] = {data[7], data[5], data[2], 0, 0, 1, data[1]};
++	byte child[88];
++	const int32 *values = _vm->_saveLoad->loadToRaw("DATA/enfant.inf", child, sizeof(child), 0) &&
++		launchCarBou(data, child, _variables->getAddressOff8(28304)) ? data : cancelled;
++	for (int i = 0; i < 7; ++i)
++		_inis.setValue("CARBOU.PHO", false, "CONDUITE", output[i], Common::String::format("%d", values[i]));
++}
++#endif
++
+ void Inter_v7::o7_dummy(OpGobParams &params) {
+ 	_vm->_game->_script->skip(4);
+ }
+--- a/engines/gob/save/saveload.h
++++ b/engines/gob/save/saveload.h
+@@ -1116,6 +1116,7 @@
+ 	FakeFileHandler             *_adibou2MemHandler;
+ 	GameFileHandler             *_adibou2AppProgressExtHandler[kAdibou2NbrOfApplications - 4][kChildrenCount];
+ 	GameFileHandler             *_adibou2AppliIniHandler[kAdibou2NbrOfApplications];
++	GameFileHandler             *_carBouHandler[kChildrenCount];
+ 
+ 	FakeFileHandler             *_adi4TempFileHandler[kAdi4NbrOfTempFiles];
+ 	TempSpriteHandler           *_adi4TempSpriteHandler;
+--- a/engines/gob/save/saveload_v7.cpp
++++ b/engines/gob/save/saveload_v7.cpp
+@@ -936,6 +936,22 @@
+ 	{"APPLIS/appli_05.ini", kSaveModeSave, nullptr, "app info" },
+ 	{"APPLIS/appli_06.ini", kSaveModeSave, nullptr, "app info" },
+ 	{"APPLIS/appli_07.ini", kSaveModeSave, nullptr, "app info" },
++	{"DATA/CARBOU01.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU02.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU03.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU04.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU05.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU06.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU07.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU08.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU09.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU10.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU11.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU12.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU13.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU14.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU15.pho", kSaveModeSave, nullptr, "driving"},
++	{"DATA/CARBOU16.pho", kSaveModeSave, nullptr, "driving"},
+ 
+ 	// Adi 4
+ 	// Temporary ancillary files,
+@@ -2683,6 +2699,9 @@
+ 																					   Common::String::format("appli_%02d_ini", i + 1));
+ 	}
+ 
++	for (uint32 i = 0; i < kChildrenCount; i++)
++		_saveFiles[index++].handler = _carBouHandler[i] = new GameFileHandler(_vm, targetName, Common::String::format("carbou_%02d_pho", i + 1));
++
+ 	for (uint32 i = 0; i < kAdi4NbrOfTempFiles; i++) {
+ 		_saveFiles[index++].handler = _adi4TempFileHandler[i] = new FakeFileHandler(_vm);
+ 	}
+@@ -2845,6 +2864,8 @@
+ 	for (uint32 i = 0; i < kAdibou2NbrOfApplications; i++) {
+ 		delete _adibou2AppliIniHandler[i];
+ 	}
++	for (uint32 i = 0; i < kChildrenCount; i++)
++		delete _carBouHandler[i];
+ }
+ 
+ const SaveLoad_v7::SaveFile *SaveLoad_v7::getSaveFile(const char *fileName) const {

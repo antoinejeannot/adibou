@@ -1,0 +1,13 @@
+--- a/engines/gob/inter.cpp
++++ b/engines/gob/inter.cpp
+@@ -41,7 +41,9 @@
+ 
+ namespace Gob {
+ 
+-Inter::Inter(GobEngine *vm) : _vm(vm), _varStack(1000) {
++// adibou-web patch: 1000 bytes overflowed in Adibou 2 Musique (nested library calls push
++// 82-byte strings; the quit dialog of an activity aborted on pushData). 10000 leaves room.
++Inter::Inter(GobEngine *vm) : _vm(vm), _varStack(10000) {
+ 	_terminate = 0;
+ 	_break = false;
+ 

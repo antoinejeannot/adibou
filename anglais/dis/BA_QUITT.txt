@@ -1,0 +1,315 @@
+Version (script behaviour): 52
+Version (IM/EX loading): 2
+IM file suffix: 0
+EX file suffix: 0
+Game texts: Read out of language specific files
+Resources: 1, starting at 0x00000BB6
+# of variables: 12835 (51340 bytes)
+# of named functions: 19
+AnimDataSize: 20 bytes
+Text center code starts at: 0x0000
+Script code starts at: 0x0080
+-----
+00000128:sub_128_BEGIN {
+00000133:	o1_capturePush(0, 0, 640, 400);
+00000148:	var8_4524 = "DATA\lance.inf";
+00000169:	o2_checkData((&var8_4524), var32_928);
+00000177:	if (var32_928>=0) {
+00000189:		o7_readData((&var8_4524), var32_2868, 4, 0);
+00000202:	} else {
+00000208:		var32_2868 = 99;
+00000214:	}
+00000215:	o2_checkData("DATA\retour.inf", var32_928);
+00000237:	if (var32_928>=0) {
+00000249:		o5_deleteFile("DATA\lance.inf");
+00000268:		o7_moveFile("DATA\retour.inf", "DATA\lance.inf");
+00000305:		var32_2920 = 100;
+00000312:		var32_1164 = 255;
+00000319:	} else {
+00000325:		if (var32_2868==99) {
+00000337:			sub_1948_QuitteOuiNon();
+00000339:		} else {
+00000345:			sub_916_QuitteOuCa();
+00000347:		}
+00000347:	}
+00000348:	sub_737_StopOff();
+00000351:	sub_885_CurOFF();
+00000354:	o1_keyFunc(1);
+00000357:	o1_capturePop();
+00000358:	if (var32_1164==255) {
+00000371:		if (var32_2920<100) {
+00000383:			sub_885_CurOFF();
+00000386:			sub_820_Vide();
+00000389:			push(var32_2920, 4);
+00000396:			sub_2089_CommentaireF();
+00000399:			pop(var32_2920);
+00000405:			o2_writeData("DATA\lance.inf", var32_2920, 4, 0);
+00000432:			o5_deleteFile("DATA\retour.inf");
+00000452:			if (var32_2920==99 || var32_2920==-1) {
+00000471:				sub_2786_ByByBaby();
+00000473:			}
+00000474:		}
+00000475:	}
+00000476:}
+
+00000476:sub_476_LibOuiNon {
+00000481:	o7_callFunction("BA_LIBST.TOT", "grp LibOuiNon", 0);
+00000516:}
+
+00000516:sub_516_ICO_AfficheI {
+00000521:	o7_callFunction("BA_LIBST.TOT", "lib ICO_AfficheIcones", 0);
+00000564:}
+
+00000564:sub_564_ICO_Gestion {
+00000569:	o7_callFunction("BA_LIBST.TOT", "lib ICO_Gestion", 0);
+00000606:}
+
+00000606:sub_606_ICO_BoucleQc {
+00000611:	o7_callFunction("BA_LIBST.TOT", "lib ICO_BoucleQcm", 0);
+00000650:}
+
+00000650:sub_650_ICO_MajIcone {
+00000655:	o7_callFunction("BA_LIBST.TOT", "lib ICO_MajIcones", 0);
+00000694:}
+
+00000694:sub_694_VoixOff {
+00000699:	o7_setVolume(2);
+00000704:	o7_callFunction("BA_LIBST.TOT", "lib VoixOff", 0);
+00000737:}
+
+00000737:sub_737_StopOff {
+00000742:	o7_callFunction("BA_LIBST.TOT", "lib StopOff", 0);
+00000775:}
+
+00000775:sub_775_VoixOffBI {
+00000780:	o7_setVolume(2);
+00000785:	o7_callFunction("BA_LIBST.TOT", "lib VoixOffBI", 0);
+00000820:}
+
+00000820:sub_820_Vide {
+00000825:	o7_callFunction("BA_LIBST.TOT", "cur Vide", 0);
+00000855:}
+
+00000855:sub_855_CurON {
+00000860:	o7_callFunction("BA_LIB", "lib CurON", 0);
+00000885:}
+
+00000885:sub_885_CurOFF {
+00000890:	o7_callFunction("BA_LIB", "lib CurOFF", 0);
+00000916:}
+
+00000916:sub_916_QuitteOuCa {
+00000921:	o1_palLoad(0, 55);
+00000925:	o1_palLoad(0, 61);
+00000931:	o1_fillRect(101, 0, 0, 640, 400, 63+24832);
+00000955:	o1_palLoad(0, 56);
+00000959:	o6_createSprite(12, 640, 400, 1);
+00000968:	o7_loadImage("ICOXXX13.LBM", 12, 0, 0, 640, 400, 0, 0, 1);
+00001011:	o1_copySprite(12, 101, 0, 0, 640, 400, 0, 0, 1);
+00001038:	o4_playVmdOrMusic("ICOXXX13", -1, -1, -2, -6, 0, 256, 0, 0);
+00001076:	o4_playVmdOrMusic("ICOXXX14", -1, -1, -2, -6, 0, 256, 0, 0);
+00001114:	var8_6204 = "0000001";
+00001128:	sub_650_ICO_MajIcone();
+00001131:	sub_516_ICO_AfficheI();
+00001134:	var8_6684 = "WCQUXX1X";
+00001149:	sub_694_VoixOff();
+00001152:	o2_removeHotspot(-1);
+00001156:	o2_addHotspot(10, 240, 62, 164, 124, 129, 0);
+00001180:	o2_addHotspot(11, 240, 206, 164, 124, 129, 0);
+00001205:	repeat {
+00001210:		_hotspots->evaluate()(1369) {
+00001210:			set_hotspot_count(3);
+00001210:			set_hotspot_properties(handleMouse=2, duration=8, leaveWinIndex=0, hotspotIndex1=1, hotspotIndex2=0, needRecalc=0)
+00001210:			add_hotspot(0, 130, 1378, 640, 480, 1, 1, 0, 0, 0, 0, 1398);
+00001210:			add_hotspot(1, 194, 160, 1410, 0, 0, 640, 480, 0, 1, 1, 0, 1430);
+00001210:			add_hotspot(2, 11, 0, 0, 0, 0);
+00001210:		}
+00001213:		sub_1470_Comment();
+00001215:	} until (var32_1164!=0);
+00001224:	switch (var32_1164) {
+00001224:	case 10:
+00001236:		var32_2920 = 6;
+00001243:		var32_1164 = 255;
+00001250:		break;
+00001250:	case 11:
+00001259:		var32_2920 = -1;
+00001266:		var32_1164 = 255;
+00001273:		break;
+00001273:	case 255:
+00001283:		var32_1164 = 0;
+00001289:		break;
+00001289:	}
+00001291:	oPlaytoons_freeSprite(12);
+00001294:	o4_playVmdOrMusic("ICOXXX13", -1, -1, -2, -7, 0, 256, 0, 0);
+00001332:	o4_playVmdOrMusic("ICOXXX14", -1, -1, -2, -7, 0, 256, 0, 0);
+00001369:}
+
+00001466:sub_1466_DurantCommen {
+00001466:}
+
+00001470:sub_1470_Comment {
+00001475:	switch (var32_1164) {
+00001475:	case 200:
+00001488:		sub_650_ICO_MajIcone();
+00001491:		sub_516_ICO_AfficheI();
+00001494:		sub_564_ICO_Gestion();
+00001496:		break;
+00001496:	case 201:
+00001506:		var32_1164 = 0;
+00001512:		break;
+00001512:	case 10:
+00001512:	case 11:
+00001524:		var32_1164 = var32_1164;
+00001531:		break;
+00001531:	}
+00001532:}
+
+00001532:sub_1532_GereZoneComm {
+00001537:	if (var32_68!=0) {
+00001549:		if (var32_68<0) {
+00001561:			if (var32_68==-10) {
+00001573:				var8_4524 = "ICOXXX13";
+00001588:				o4_playVmdOrMusic((&var8_4524), -1, -1, -2, -111, 0, 0, 0, 0);
+00001617:			}
+00001619:			if (var32_68==-11) {
+00001631:				var8_4524 = "ICOXXX14";
+00001646:				o4_playVmdOrMusic((&var8_4524), -1, -1, -2, -111, 0, 0, 0, 0);
+00001675:			}
+00001676:		} else {
+00001682:			if (var32_68==10) {
+00001694:				var8_4524 = "ICOXXX13";
+00001709:				o4_playVmdOrMusic((&var8_4524), -1, -1, -1, -1, 0, 0, 0, 0);
+00001739:				o1_copySprite(12, 101, 0, 0, 640, 400, 0, 0, 1);
+00001765:			}
+00001767:			if (var32_68==11) {
+00001779:				var8_4524 = "ICOXXX14";
+00001794:				o4_playVmdOrMusic((&var8_4524), -1, -1, -1, -1, 0, 0, 0, 0);
+00001824:				o1_copySprite(12, 101, 0, 0, 640, 400, 0, 0, 1);
+00001850:			}
+00001851:		}
+00001851:	} else {
+00001857:		var32_1164 = var32_64;
+00001865:		if (var32_1164==10) {
+00001877:			var8_4524 = "ICOXXX13";
+00001891:		} else {
+00001897:			var8_4524 = "ICOXXX14";
+00001911:		}
+00001912:		o4_playVmdOrMusic((&var8_4524), -1, -1, -1, -1, 0, 0, 0, 0);
+00001941:	}
+00001942:	var32_68 = 0;
+00001948:}
+
+00001948:sub_1948_QuitteOuiNon {
+00001953:	var8_4524 = "WCXQU01X";
+00001968:	var8_4530 = 49+rand(3);
+00001982:	var8_6684 = (&var8_4524);
+00001990:	var8_6764 = "";
+00001997:	var8_6844 = "";
+00002004:	var8_4524 = "WCXQU10X";
+00002019:	var8_4530 = 48+rand(2);
+00002033:	var8_6924 = (&var8_4524);
+00002041:	var8_7004 = "";
+00002048:	sub_476_LibOuiNon();
+00002051:	if (var32_2924==1) {
+00002063:		var32_1164 = 255;
+00002071:		var32_2920 = -1;
+00002077:	} else {
+00002083:		var32_1164 = 0;
+00002089:	}
+00002089:}
+
+00002089:sub_2089_CommentaireF {
+00002094:	var8_4524 = "";
+00002101:	var8_6684 = "session";
+00002115:	var8_6764 = "NbrFoisExos";
+00002133:	o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00002169:	var32_976 = var32_2924;
+00002177:	o1_keyFunc(-1);
+00002180:	var32_1140 = var32_48;
+00002188:	if (var32_976<2) {
+00002200:		if (var32_976==0) {
+00002212:			if (var32_1140<300000) {
+00002227:				var8_4524 = "WCXEV01X";
+00002242:				var8_4530 = 49+rand(3);
+00002255:			} else {
+00002261:				var8_4524 = "WCXEV10X";
+00002275:			}
+00002275:		} else {
+00002281:			var32_928 = rand(2);
+00002291:			switch (var32_928) {
+00002291:			case 0:
+00002303:				var8_4524 = "WCXEV10X";
+00002317:				break;
+00002317:			case 1:
+00002326:				var8_4524 = "WCXEV12X";
+00002340:				break;
+00002340:			}
+00002341:		}
+00002341:	} else {
+00002347:		var8_6684 = "session";
+00002361:		var8_6764 = "NbrExosJustes";
+00002381:		o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00002417:		var32_1144 = var32_2924;
+00002425:		var8_6684 = "session";
+00002439:		var8_6764 = "NbrAideDansExos";
+00002461:		o7_callFunction("BA_LIBST.TOT", "grp ReadChild", 0);
+00002497:		var32_1148 = var32_2924;
+00002505:		if (var32_1144==var32_976) {
+00002518:			if (var32_1148==0) {
+00002530:				var8_4524 = "WCXEV20X";
+00002545:				var8_4530 = 48+rand(2);
+00002558:			} else {
+00002564:				var8_4524 = "WCXEV30X";
+00002579:				var8_4530 = 48+rand(2);
+00002592:			}
+00002592:		} else {
+00002598:			if (var32_1144==0) {
+00002610:				if (var32_1148==0) {
+00002622:					var8_4524 = "WCXEV40X";
+00002637:					var8_4530 = 48+rand(2);
+00002650:				} else {
+00002656:					var8_4524 = "WCXEV50X";
+00002671:					var8_4530 = 48+rand(2);
+00002684:				}
+00002684:			} else {
+00002684:			}
+00002689:		}
+00002689:	}
+00002690:	if ((&var8_4524)=="") {
+00002702:		var8_4524 = "WCXEV60X";
+00002717:		var8_4530 = 48+rand(2);
+00002730:	}
+00002732:	var8_6684 = (&var8_4524);
+00002740:	sub_885_CurOFF();
+00002743:	o1_keyFunc(1);
+00002746:	o7_setVolume(2);
+00002751:	o7_callFunction("BA_LIBST.TOT", "lib VoixOffBI", 0);
+00002786:}
+
+00002786:sub_2786_ByByBaby {
+00002791:	o4_playVmdOrMusic("FINXXX01", -1, -1, 0, -1, 4, 0, -1, -1);
+00002828:	if (var32_16!=0) {
+00002840:		return;
+00002840:	}
+00002842:	o1_fillRect(101, 0, 0, 640, 400, 0);
+00002862:	var8_4604 = "WCQUIT1G";
+00002877:	var8_4610 = 49+rand(5);
+00002891:	o7_setVolume(2);
+00002896:	o4_playVmdOrMusic((&var8_4604), 263, 106, 0, -1, 4, 0, -1, -1);
+00002927:	if (var32_16!=0) {
+00002939:		return;
+00002939:	}
+00002941:	o1_fillRect(101, 0, 0, 640, 400, 0);
+00002961:	o4_playVmdOrMusic("FINXXX03", -1, -1, 0, -1, 4, 0, -1, -1);
+00002997:}
+
+00001398:sub_1398 {
+00001403:	sub_606_ICO_BoucleQc();
+00001406:	sub_1466_DurantCommen();
+00001408:}
+
+00001430:sub_1430 {
+00001435:	sub_737_StopOff();
+00001438:	var32_1164 = 0;
+00001444:}
+

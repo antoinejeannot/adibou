@@ -1,0 +1,277 @@
+  <!-- Adibou 2 web additions (injected by scripts/package.sh) -->
+  <script src="remote-log.js"></script>
+  <script src="audio-keepalive.js"></script>
+  <script src="recvoc.js"></script>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Adibou 2">
+  <style>
+    html, body { overscroll-behavior: none; overflow: hidden; height: 100%; }
+    body, canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    canvas.emscripten { touch-action: none; background-color: #000 !important; background-image: none !important; }
+    hr, #output { display: none; }
+    /* Follow the visible viewport (Safari toolbars); ScummVM letterboxes the 4:3 game inside. */
+    canvas.emscripten { width: 100vw; height: 100vh; height: 100dvh; }
+    /* Portrait on a touch screen: ask to turn the device (the 4:3 game would use 1/3 of it). */
+    #rotate { display: none; position: fixed; inset: 0; z-index: 20; background: #000; color: #fff;
+      flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      font: bold 30px/1.3 "Trebuchet MS", Verdana, sans-serif; }
+    #rotate .icon { font-size: 96px; animation: adiRot 2s ease-in-out infinite; }
+    #rotate button { margin-top: 28px; padding: 14px 28px; background: none; border: 0; color: #888; font: 16px sans-serif; text-decoration: underline; }
+    @keyframes adiRot { 0%, 30% { transform: rotate(0); } 70%, 100% { transform: rotate(90deg); } }
+    @media (orientation: portrait) and (pointer: coarse) { body:not(.portrait-ok) #rotate { display: flex; } }
+  </style>
+  <script>
+    // Start Adibou 2 directly: ScummVM reads its command line from the URL
+    // fragment (dists/emscripten/custom_shell-pre.js). "#adibou2" = run target adibou2.
+    if (!window.location.hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search + "#adibou2");
+    }
+    // Saves live in IndexedDB: ask the browser not to evict them under storage pressure.
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().then(function (ok) { console.log("storage.persist():", ok); }).catch(function () {});
+    }
+    // On a tablet opened in a normal browser tab, the first tap asks for fullscreen.
+    // (Not needed when started from the Home Screen icon, which is fullscreen already.)
+    (function () {
+      var standalone = window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || window.navigator.standalone;
+      if (standalone || !window.matchMedia("(pointer: coarse)").matches) return;
+      function goFullscreen() {
+        var el = document.documentElement;
+        var req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+          try { var p = req.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+        }
+      }
+      // Registered on window before the touch handler below, so it still runs.
+      window.addEventListener("touchend", goFullscreen, { once: true, capture: true });
+    })();
+
+    // Touch = mouse. ScummVM turns a finger tap into a 50 ms click, and no click at
+    // all when the finger stays down more than 250 ms; Adibou misses such short
+    // clicks in busy scenes (garden), and small children press long. So touches on
+    // the game are taken before SDL sees them and replayed as mouse events:
+    // finger down = cursor move, then button down LEAD ms later; finger move = drag;
+    // finger up = button up (held at least MIN_HOLD ms).
+    window.addEventListener("DOMContentLoaded", function () {
+      var canvas = document.getElementById("canvas");
+      // LEAD: the finger moves the cursor first and presses LEAD ms later. Adibou builds some
+      // hotspots only when the cursor hovers (icon bar, map buttons): a press that comes with
+      // the move hits nothing, and the child had to tap twice.
+      var MIN_HOLD = 150, LEAD = window.adibouTouchLead || 200, DRAG = 10;
+      var active = null, downAt = 0, pendingUp = null, pendingDown = null;
+      function mouse(type, t, buttons) {
+        canvas.dispatchEvent(new MouseEvent(type, {
+          clientX: t.clientX, clientY: t.clientY, screenX: t.screenX, screenY: t.screenY,
+          button: 0, buttons: buttons, bubbles: true, cancelable: true, view: window
+        }));
+      }
+      // A re-tap within MIN_HOLD: send the delayed mouseup of the previous tap first, so the
+      // game sees down1 up1 down2 up2 (not down1 down2 up1 up2).
+      function flushUp() {
+        fireDown();
+        if (!pendingUp) return;
+        clearTimeout(pendingUp.timer); mouse("mouseup", pendingUp.p, 0); pendingUp = null;
+      }
+      function pos(t) { return { clientX: t.clientX, clientY: t.clientY, screenX: t.screenX, screenY: t.screenY }; }
+      function scheduleUp(p) {
+        var wait = Math.max(0, MIN_HOLD - (Date.now() - downAt));
+        pendingUp = { p: p, timer: setTimeout(function () { pendingUp = null; mouse("mouseup", p, 0); }, wait) };
+      }
+      // Send the delayed press now (at the touch point), then its release if the finger is up.
+      function fireDown() {
+        if (!pendingDown) return;
+        var d = pendingDown; pendingDown = null; clearTimeout(d.timer);
+        if (d.moved) mouse("mousemove", d.p, 0);
+        mouse("mousedown", d.p, 1); downAt = Date.now();
+        if (d.up) scheduleUp(d.up);
+      }
+      function find(list) {
+        for (var i = 0; i < list.length; i++) if (list[i].identifier === active) return list[i];
+        return null;
+      }
+      function onTouch(e) {
+        if (e.target !== canvas) return;
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        if (e.type === "touchstart") {
+          // Tapping the game closes the tablet keyboard, unless a text field is waiting for typing.
+          var ki = document.getElementById("kbd-input");
+          if (ki && document.activeElement === ki && !Module.scummvmTextInput) ki.blur();
+          if (active !== null) return; // only the first finger drives the mouse
+          flushUp();
+          var t = e.changedTouches[0];
+          active = t.identifier;
+          mouse("mousemove", t, 0);
+          pendingDown = { p: pos(t), up: null, moved: false, timer: setTimeout(fireDown, LEAD) };
+        } else if (e.type === "touchmove") {
+          var m = find(e.changedTouches);
+          if (!m) return;
+          var d = pendingDown;
+          if (d && Math.abs(m.clientX - d.p.clientX) + Math.abs(m.clientY - d.p.clientY) < DRAG) {
+            mouse("mousemove", m, 0); d.p = pos(m); // finger jitter before the press: follow it
+            return;
+          }
+          if (d) { d.moved = true; fireDown(); } // a drag: press where it started, then drag
+          mouse("mousemove", m, 1);
+        } else { // touchend, touchcancel
+          var u = find(e.changedTouches);
+          if (!u) return;
+          active = null;
+          // A text field waits for typing (patch 0005 sets Module.scummvmTextInput): open the
+          // tablet keyboard now. iOS opens it only from focus() called inside the gesture.
+          if (Module.scummvmTextInput && window.adibouKeyboard) window.adibouKeyboard.open();
+          if (pendingDown) pendingDown.up = pos(u); // released before the press: up after it
+          else scheduleUp(pos(u));
+        }
+      }
+      ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (type) {
+        window.addEventListener(type, onTouch, { capture: true, passive: false });
+      });
+    });
+
+    // SDL3 sizes its window once at start (685x360 for an 844x390 phone in landscape), and the
+    // browser then stretches it to the page: game squashed and off-centre. SDL re-reads the
+    // canvas size on "resize", so send one whenever the canvas buffer and its box disagree
+    // (start, rotation, Safari toolbars), checked once a second.
+    setInterval(function () {
+      var c = document.getElementById("canvas");
+      if (!c || !c.width || !c.clientWidth) return;
+      if (Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) > 0.02) window.dispatchEvent(new Event("resize"));
+    }, 1000);
+
+    window.addEventListener("DOMContentLoaded", function () {
+      var r = document.createElement("div");
+      r.id = "rotate";
+      r.innerHTML = '<div class="icon">🔄</div><div>Tourne ta tablette 🔄</div><button type="button">Jouer comme ça</button>';
+      // touchend too: SDL calls preventDefault() on touches, which cancels the tap's click.
+      function ok() { document.body.classList.add("portrait-ok"); }
+      r.querySelector("button").addEventListener("click", ok);
+      r.querySelector("button").addEventListener("touchend", ok);
+      document.body.appendChild(r);
+    });
+
+    // On-screen keyboard for tablets. Adibou asks the child's name when a new
+    // profile is created; a canvas cannot open the tablet keyboard by itself.
+    // The ⌨ button focuses a hidden <input>; what is typed in it is replayed to
+    // ScummVM/SDL as keydown/keypress/keyup events on window (where SDL listens).
+    window.addEventListener("DOMContentLoaded", function () {
+      var force = /[?&]kbd=1/.test(window.location.search);
+      if (!force && !window.matchMedia("(pointer: coarse)").matches) return;
+      var btn = document.createElement("button");
+      btn.id = "kbd-btn"; btn.type = "button"; btn.textContent = "⌨"; btn.setAttribute("aria-label", "Clavier");
+      btn.style.cssText = "position:fixed;left:6px;top:6px;z-index:10;width:44px;height:44px;border-radius:22px;border:0;" +
+        "background:rgba(255,255,255,.35);color:#000;font-size:26px;line-height:44px;padding:0;opacity:.6;touch-action:manipulation";
+      var inp = document.createElement("input");
+      inp.id = "kbd-input"; inp.type = "text"; inp.autocomplete = "off"; inp.autocapitalize = "off";
+      inp.setAttribute("autocorrect", "off"); inp.spellcheck = false; inp.enterKeyHint = "done";
+      inp.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px";
+      document.body.appendChild(inp); document.body.appendChild(btn);
+      // Put the button in the black bar beside the 4:3 game when there is room, so it does not
+      // cover the game; otherwise (4:3 screen, portrait) a faint button in the top left corner.
+      function place() {
+        var bar = (window.innerWidth - window.innerHeight * 4 / 3) / 2;
+        var inBar = bar >= 56;
+        btn.style.left = inBar ? Math.round((bar - 44) / 2) + "px" : "6px";
+        btn.style.top = inBar ? "calc(50% - 22px)" : "6px";
+        btn.style.opacity = inBar ? ".8" : ".45";
+      }
+      window.addEventListener("resize", place); place();
+      var SENTINEL = "_";
+      function reset() { inp.value = SENTINEL; try { inp.setSelectionRange(1, 1); } catch (e) {} }
+      function codeFor(ch) {
+        if (/^[a-z]$/i.test(ch)) return "Key" + ch.toUpperCase();
+        if (/^[0-9]$/.test(ch)) return "Digit" + ch;
+        if (ch === " ") return "Space";
+        return "";
+      }
+      // The game polls the keyboard once per frame: keys sent in the same frame get
+      // lost, so the keys go through a queue, 120 ms apart.
+      var queue = [], busy = false;
+      function send(key, code, keyCode, charCode) {
+        queue.push([key, code, keyCode, charCode]);
+        if (!busy) pump();
+      }
+      function pump() {
+        var k = queue.shift();
+        if (!k) { busy = false; return; }
+        busy = true;
+        sendNow(k[0], k[1], k[2], k[3]);
+        setTimeout(pump, 120);
+      }
+      function sendNow(key, code, keyCode, charCode) {
+        function ev(type, cc) {
+          var e = new KeyboardEvent(type, { key: key, code: code, keyCode: keyCode, which: keyCode, charCode: cc, bubbles: true, cancelable: true });
+          // Some engines ignore keyCode/charCode in the init dict.
+          try { if (e.keyCode !== keyCode) Object.defineProperty(e, "keyCode", { get: function () { return keyCode; } }); } catch (x) {}
+          try { if (e.which !== keyCode) Object.defineProperty(e, "which", { get: function () { return keyCode; } }); } catch (x) {}
+          try { if (e.charCode !== cc) Object.defineProperty(e, "charCode", { get: function () { return cc; } }); } catch (x) {}
+          window.dispatchEvent(e);
+        }
+        ev("keydown", 0);
+        if (charCode) ev("keypress", charCode);
+        setTimeout(function () { ev("keyup", 0); }, 80);
+      }
+      function sendChar(ch) {
+        var up = ch.toUpperCase();
+        var kc = /^[a-z0-9 ]$/i.test(ch) ? up.charCodeAt(0) : 0;
+        send(ch, codeFor(ch), kc, ch.charCodeAt(0));
+      }
+      // Characters arrive through "input" events (Android keyboards send keyCode 229,
+      // iOS sends real keys). Keydown events from the hidden input must not ALSO
+      // reach SDL, or each letter would be typed twice.
+      inp.addEventListener("keydown", function (e) {
+        e.stopPropagation();
+        if (e.key === "Enter") { e.preventDefault(); send("Enter", "Enter", 13, 13); }
+        else if (e.key === "Backspace" && inp.value.length <= 1) { e.preventDefault(); send("Backspace", "Backspace", 8, 0); }
+      }, true);
+      inp.addEventListener("keyup", function (e) { e.stopPropagation(); }, true);
+      inp.addEventListener("keypress", function (e) { e.stopPropagation(); }, true);
+      inp.addEventListener("input", function (e) {
+        var v = inp.value;
+        if (v.length < SENTINEL.length || v.indexOf(SENTINEL) !== 0) {
+          send("Backspace", "Backspace", 8, 0);
+        } else {
+          var typed = v.slice(SENTINEL.length);
+          for (var i = 0; i < typed.length; i++) sendChar(typed[i]);
+        }
+        reset();
+      });
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (document.activeElement === inp) { inp.blur(); } else { reset(); inp.focus(); }
+      });
+
+      // Automatic keyboard: open() is called by the touch handler on a tap while the game waits
+      // for text; the keyboard closes when the game stops waiting (name confirmed, screen left).
+      // The 400 ms delay keeps it open if the script leaves and re-enters the input loop.
+      var closeTimer = null;
+      window.adibouKeyboard = {
+        open: function () { if (document.activeElement !== inp) { reset(); inp.focus({ preventScroll: true }); } }
+      };
+      window.addEventListener("scummvm-textinput", function (e) {
+        clearTimeout(closeTimer);
+        if (!e.detail) closeTimer = setTimeout(function () {
+          if (!Module.scummvmTextInput && document.activeElement === inp) inp.blur();
+        }, 400);
+      });
+
+      // While the keyboard is open, the visual viewport shrinks (the layout does not): scale
+      // the canvas down from the top centre so the whole 4:3 game stays above the keyboard.
+      // A CSS transform keeps touches right (Emscripten maps them with getBoundingClientRect)
+      // and SDL's window size unchanged. When it closes, back to normal.
+      var canvas = document.getElementById("canvas"), vv = window.visualViewport;
+      function fit() {
+        var open = document.activeElement === inp && vv && vv.height < window.innerHeight * 0.85;
+        canvas.style.transformOrigin = "50% 0";
+        canvas.style.transform = open ? "translateY(" + Math.round(vv.offsetTop) + "px) scale(" + (vv.height / window.innerHeight).toFixed(3) + ")" : "";
+        var bar = document.getElementById("progress"); // would show beside the shrunken canvas
+        if (bar) bar.style.visibility = open ? "hidden" : "";
+        if (!open) window.scrollTo(0, 0);
+      }
+      if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+      inp.addEventListener("focus", function () { setTimeout(fit, 300); });
+      inp.addEventListener("blur", function () { setTimeout(fit, 50); setTimeout(fit, 400); });
+    });
+  </script>

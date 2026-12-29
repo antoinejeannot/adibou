@@ -1,0 +1,595 @@
+diff --git a/backends/fs/emscripten/http-fs.cpp b/backends/fs/emscripten/http-fs.cpp
+index 7eecaf22..34d7ba71 100644
+--- a/backends/fs/emscripten/http-fs.cpp
++++ b/backends/fs/emscripten/http-fs.cpp
+@@ -135,6 +135,156 @@ EM_ASYNC_JS(bool, _httpFsFetchFile, (const char *url, byte *dataPtr, int dataSiz
+ 	return false;
+ });
+ 
++// adibou-web patch: read big files with HTTP Range requests, in blocks, instead of
++// downloading the whole file into memory (Adibou 2's INTROENV.ITK is 433 MB, which made the
++// wasm heap reach ~470 MB and crashed iOS Safari). Needs a server that answers 206.
++// Patch 0006: each request has a 15 s timeout and 5 attempts (backoff 1, 2, 4, 8 s), and waits
++// while the page is hidden (iOS fails requests of a locked tablet). nextLength > 0 starts
++// fetching the following block in the background (read-ahead for sequential reads).
++EM_ASYNC_JS(bool, _httpFsFetchRange, (const char *url, byte *dataPtr, int start, int length, int nextLength), {
++	url = UTF8ToString(url);
++	const get = async (s, n) => {
++		for (let attempt = 1; attempt <= 5; attempt++) {
++			if (attempt > 1)
++				await new Promise(r => setTimeout(r, 500 * 2 ** (attempt - 1)));
++			while (document.hidden)
++				await new Promise(r => document.addEventListener('visibilitychange', r, { once: true }));
++			const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 15000);
++			try {
++				const response = await fetch(url, { headers: { 'Range': 'bytes=' + s + '-' + (s + n - 1) }, signal: abort.signal, cache: attempt > 1 ? 'reload' : 'default' });
++				const bytes = response.status == 206 ? new Uint8Array(await response.arrayBuffer()) : null;
++				if (bytes && bytes.length == n)
++					return bytes;
++				console.warn("HTTPFilesystemNode: range " + s + "+" + n + " of " + url + ": HTTP " + response.status + ", attempt " + attempt);
++			} catch (error) {
++				console.warn("HTTPFilesystemNode: range " + s + "+" + n + " of " + url + ": " + error + ", attempt " + attempt);
++			} finally {
++				clearTimeout(timer);
++			}
++		}
++		return null;
++	};
++	const ahead = globalThis.httpFsReadAhead;
++	let bytes = null;
++	if (ahead && ahead.url == url && ahead.start == start) {
++		globalThis.httpFsReadAhead = null;
++		bytes = await ahead.promise;
++	}
++	if (!bytes || bytes.length != length)
++		bytes = await get(start, length);
++	if (!bytes) {
++		console.error("HTTPFilesystemNode: range " + start + "+" + length + " of " + url + " failed after 5 attempts");
++		return false;
++	}
++	Module.writeArrayToMemory(bytes, dataPtr);
++	if (nextLength > 0)
++		globalThis.httpFsReadAhead = { url: url, start: start + length, promise: get(start + length, nextLength) };
++	return true;
++});
++
++class HTTPRangeReadStream : public Common::SeekableReadStream {
++	static const uint32 kBlockSize = 512 * 1024;
++	static const uint kMaxBlocks = 64; // patch 0006: one 32 MB cache shared by all open files
++	struct Block {
++		Common::String url;
++		int64 index;
++		uint32 lastUse;
++		byte *data;
++	};
++	static Common::Array<Block> &cache() {
++		static Common::Array<Block> blocks;
++		return blocks;
++	}
++	static uint32 &useCounter() {
++		static uint32 c = 0;
++		return c;
++	}
++	Common::String _url;
++	int64 _size, _pos, _lastIndex;
++	bool _err, _eos;
++
++	Block *findBlock(int64 index) {
++		Common::Array<Block> &blocks = cache();
++		for (uint i = 0; i < blocks.size(); i++)
++			if (blocks[i].index == index && blocks[i].url == _url)
++				return &blocks[i];
++		return nullptr;
++	}
++
++	uint32 blockLength(int64 index) const { return (uint32)MIN<int64>(kBlockSize, _size - index * kBlockSize); }
++
++	const byte *getBlock(int64 index) {
++		bool sequential = (index == _lastIndex + 1);
++		_lastIndex = index;
++		if (Block *hit = findBlock(index)) {
++			hit->lastUse = ++useCounter();
++			return hit->data;
++		}
++		Common::Array<Block> &blocks = cache();
++		Block *slot = nullptr;
++		if (blocks.size() < kMaxBlocks) {
++			blocks.push_back(Block{_url, -1, 0, new byte[kBlockSize]});
++			slot = &blocks.back();
++		} else {
++			for (uint i = 0; i < blocks.size(); i++)
++				if (!slot || blocks[i].lastUse < slot->lastUse)
++					slot = &blocks[i];
++		}
++		slot->url = _url;
++		slot->index = -1;
++		slot->lastUse = ++useCounter();
++		int64 next = index + 1;
++		int nextLength = (sequential && next * kBlockSize < _size && !findBlock(next)) ? (int)blockLength(next) : 0;
++		// Two tries: each one is 5 attempts with backoff in JS (about 15 s plus timeouts).
++		for (int tries = 0; tries < 2; tries++) {
++			if (_httpFsFetchRange(_url.c_str(), slot->data, (int)(index * kBlockSize), (int)blockLength(index), nextLength)) {
++				slot->index = index;
++				return slot->data;
++			}
++		}
++		return nullptr;
++	}
++
++public:
++	HTTPRangeReadStream(const Common::String &url, int64 size) : _url(url), _size(size), _pos(0), _lastIndex(-2), _err(false), _eos(false) {}
++	bool err() const override { return _err; }
++	void clearErr() override { _err = false; _eos = false; }
++	bool eos() const override { return _eos; }
++	int64 pos() const override { return _pos; }
++	int64 size() const override { return _size; }
++	bool seek(int64 offset, int whence = SEEK_SET) override {
++		int64 newPos = whence == SEEK_SET ? offset : (whence == SEEK_CUR ? _pos + offset : _size + offset);
++		if (newPos < 0 || newPos > _size)
++			return false;
++		_pos = newPos;
++		_eos = false;
++		_err = false; // patch 0006: a failed read must not break the archive for the whole session
++		return true;
++	}
++	uint32 read(void *dataPtr, uint32 dataSize) override {
++		uint32 done = 0;
++		_err = false;
++		while (done < dataSize) {
++			if (_pos >= _size) {
++				_eos = true;
++				break;
++			}
++			int64 index = _pos / kBlockSize;
++			const byte *block = getBlock(index);
++			if (!block) {
++				_err = true;
++				break;
++			}
++			uint32 offset = (uint32)(_pos - index * kBlockSize);
++			uint32 n = (uint32)MIN<int64>(MIN<int64>(dataSize - done, kBlockSize - offset), _size - _pos);
++			memcpy((byte *)dataPtr + done, block + offset, n);
++			done += n;
++			_pos += n;
++		}
++		return done;
++	}
++};
++
+ bool HTTPFilesystemNode::getChildren(AbstractFSList &myList, ListMode mode, bool hidden) const {
+ 	if (!_isValid) {
+ 		return false;
+@@ -214,6 +364,8 @@ AbstractFSNode *HTTPFilesystemNode::getParent() const {
+ 
+ Common::SeekableReadStream *HTTPFilesystemNode::createReadStream() {
+ 	debug(5, "*HTTPFilesystemNode::createReadStream() %s (size %d) ", _path.c_str(), _size);
++	if (_size > 4 * 1024 * 1024)
++		return new HTTPRangeReadStream(_url, _size); // adibou-web patch (see above)
+ 	Common::String fsCachePath = Common::normalizePath("/.cache/" + _path, '/');
+ 	POSIXFilesystemNode *cacheFile = new POSIXFilesystemNode(fsCachePath);
+ 	// todo: this should not be cached on the filesystem, but in memory
+diff --git a/backends/platform/sdl/emscripten/emscripten-main.cpp b/backends/platform/sdl/emscripten/emscripten-main.cpp
+index 8727d364..12cf0241 100644
+--- a/backends/platform/sdl/emscripten/emscripten-main.cpp
++++ b/backends/platform/sdl/emscripten/emscripten-main.cpp
+@@ -19,6 +19,9 @@
+  *
+  */
+ 
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h> // adibou-web patch: EM_ASM below (before scummsys.h, like emscripten.cpp)
++#endif
+ #include "common/scummsys.h"
+ 
+ #if defined(__EMSCRIPTEN__) 
+@@ -45,6 +48,9 @@ int main(int argc, char *argv[]) {
+ 	// Free OSystem
+ 	g_system->destroy();
+ 
++	// adibou-web patch: the game quit; start again (the page autostarts it) rather than stop.
++	EM_ASM({ location.reload(); });
++
+ 	return res;
+ }
+ #endif
+diff --git a/backends/platform/sdl/emscripten/emscripten.cpp b/backends/platform/sdl/emscripten/emscripten.cpp
+index b6794c84..45848da6 100644
+--- a/backends/platform/sdl/emscripten/emscripten.cpp
++++ b/backends/platform/sdl/emscripten/emscripten.cpp
+@@ -31,7 +31,9 @@
+ #include "backends/mutex/null/null-mutex.h"
+ #include "backends/fs/emscripten/emscripten-fs-factory.h"
+ #include "backends/platform/sdl/emscripten/emscripten.h"
++#include "backends/platform/sdl/sdl-sys.h"
+ #include "backends/timer/emscripten/emscripten-timer.h"
++#include "common/config-manager.h"
+ #include "common/file.h"
+ #ifdef USE_TTS
+ #include "backends/text-to-speech/emscripten/emscripten-text-to-speech.h"
+@@ -116,6 +118,12 @@ void OSystem_Emscripten::initBackend() {
+ 	_mixerManager = new EmscriptenSdlMixerManager();
+ 	_mixerManager->init();
+ 
++	// adibou-web patch: no "add-on not fully supported" dialog before each start (the Musique and
++	// Anglais CDs are marked unstable); a child would press Cancel and land in the launcher.
++	// Only when the user's scummvm.ini does not set it, so existing installs get it too.
++	if (!ConfMan.hasKey("enable_unsupported_game_warning", Common::ConfigManager::kApplicationDomain))
++		ConfMan.setBool("enable_unsupported_game_warning", false, Common::ConfigManager::kApplicationDomain);
++
+ 	// Invoke parent implementation of this method
+ 	OSystem_POSIX::initBackend();
+ }
+@@ -128,6 +136,15 @@ void OSystem_Emscripten::init() {
+ 	// being loaded over HTTP.
+ 	_timerManager = new EmscriptenTimerManager();
+ 
++	// adibou-web patch: name the keyboard element explicitly. With no hint, SDL 3.2.4's
++	// Emscripten_UnregisterEventHandlers() tests *EMSCRIPTEN_EVENT_TARGET_WINDOW (pointer 2,
++	// reads 0) and never removes its key listeners. ScummVM recreates the SDL window several
++	// times, so the listeners pile up on window: one browser keydown became up to 6 SDL key
++	// events (5 marked as repeats), and the game typed each letter 6 times.
++	// "#window" is not a CSS selector: map it to window (Emscripten's documented way).
++	EM_ASM({ specialHTMLTargets["#window"] = window; });
++	SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#window");
++
+ 	// Initialze File System Factory
+ 	EmscriptenFilesystemFactory *fsFactory = new EmscriptenFilesystemFactory();
+ 	_fsFactory = fsFactory;
+@@ -139,14 +156,23 @@ void OSystem_Emscripten::init() {
+ bool OSystem_Emscripten::hasFeature(Feature f) {
+ 	if (f == kFeatureFullscreenMode)
+ 		return true;
+-	if (f == kFeatureNoQuit)
++	// adibou-web patch: no kFeatureNoQuit. When the game quits normally (Adibou's "goodbye"),
++	// scummvm_main() returns and main() reloads the page, instead of showing the launcher.
++	if (f == kFeatureVirtualKeyboard)
+ 		return true;
+ 	return OSystem_POSIX::hasFeature(f);
+ }
+ 
++// adibou-web patch: the engine asks for a virtual keyboard while a text field waits for
++// typing. Tell the page (Module.scummvmTextInput + a "scummvm-textinput" event); browsers
++// only open the device keyboard from a user gesture, so the page focuses an input on tap.
++static bool s_virtualKeyboard = false;
++
+ bool OSystem_Emscripten::getFeatureState(Feature f) {
+ 	if (f == kFeatureFullscreenMode) {
+ 		return isFullscreen();
++	} else if (f == kFeatureVirtualKeyboard) {
++		return s_virtualKeyboard;
+ 	} else {
+ 		return OSystem_POSIX::getFeatureState(f);
+ 	}
+@@ -155,6 +181,14 @@ bool OSystem_Emscripten::getFeatureState(Feature f) {
+ void OSystem_Emscripten::setFeatureState(Feature f, bool enable) {
+ 	if (f == kFeatureFullscreenMode) {
+ 		toggleFullscreen(enable);
++	} else if (f == kFeatureVirtualKeyboard) {
++		if (s_virtualKeyboard != enable) {
++			s_virtualKeyboard = enable;
++			EM_ASM({
++				Module['scummvmTextInput'] = !!$0;
++				window.dispatchEvent(new CustomEvent('scummvm-textinput', { detail: !!$0 }));
++			}, enable);
++		}
+ 	} else {
+ 		OSystem_POSIX::setFeatureState(f, enable);
+ 	}
+diff --git a/dists/emscripten/custom_shell-post.js b/dists/emscripten/custom_shell-post.js
+index 8ca26759..88af742c 100644
+--- a/dists/emscripten/custom_shell-post.js
++++ b/dists/emscripten/custom_shell-post.js
+@@ -6,5 +6,7 @@ JSEvents.removeAllHandlersOnTarget = function(){};
+ 
+ // Make sure to release any resources (e.g. RetroWave or Midi Devices) when leaving the page
+ window.addEventListener("beforeunload", function (e) {
+-	Module["_raise"](2); // SIGINT
++	// adibou-web patch: the page can be left before the wasm is ready (no _raise yet);
++	// calling it then threw and showed the red "Exception thrown" banner.
++	if (typeof Module["_raise"] === "function") Module["_raise"](2); // SIGINT
+ });
+diff --git a/engines/gob/hotspots.cpp b/engines/gob/hotspots.cpp
+index b944ac74..6a256a3c 100644
+--- a/engines/gob/hotspots.cpp
++++ b/engines/gob/hotspots.cpp
+@@ -26,6 +26,7 @@
+  */
+ 
+ #include "common/str.h"
++#include "common/system.h"
+ 
+ #include "gob/hotspots.h"
+ #include "gob/global.h"
+@@ -321,6 +322,11 @@ void Hotspots::recalculate(bool force) {
+ 			// Not forcing a special hotspot
+ 			continue;
+ 
++		if (_vm->getGameType() == kGameTypeAdibou2 || _vm->getGameType() == kGameTypeAdi4) {
++			if ((spot.getState() & kStateFilledDisabled) != kStateFilled)
++				continue;
++		}
++
+ 		if (spot.funcPos == 0)
+ 			// Simple coordinates don't need update
+ 			continue;
+@@ -519,6 +525,13 @@ bool Hotspots::isValid(uint16 key, uint16 id, uint16 index) const {
+ void Hotspots::call(uint16 offset) {
+ 	debugC(4, kDebugHotspots, "Calling hotspot function %d", offset);
+ 
++	// adibou-web patch: a hotspot script run while a text field waits for typing (the click on
++	// the field runs one) polled the keyboard and its storeKey() cleared the buffer: letters
++	// typed right after tapping the field were lost. Leave the keys to the field.
++	bool keepKeys = _vm->_util->_keepKeys;
++	if (_inputActive)
++		_vm->_util->_keepKeys = true;
++
+ 	_vm->_game->_script->call(offset);
+ 
+ 	_shouldPush = true;
+@@ -533,6 +546,7 @@ void Hotspots::call(uint16 offset) {
+ 	_shouldPush = false;
+ 
+ 	_vm->_game->_script->pop();
++	_vm->_util->_keepKeys = keepKeys;
+ 
+ 	recalculate(false);
+ }
+@@ -1721,6 +1735,13 @@ void Hotspots::evaluate() {
+ 	_vm->_game->_forceHandleMouse = 0;
+ 	_vm->_util->clearKeyBuf();
+ 
++	// adibou-web patch: tell the backend while a text input field waits for typing, so a
++	// touch device can show its keyboard (no-op on backends without a virtual keyboard).
++	if (hasInput)
++		g_system->setFeatureState(OSystem::kFeatureVirtualKeyboard, true);
++	bool inputActive = _inputActive;
++	_inputActive = hasInput;
++
+ 	while ((id == 0) && !_vm->_inter->_terminate && !_vm->shouldQuit()) {
+ 		uint16 key = 0;
+ 		if (hasInput) {
+@@ -1773,6 +1794,10 @@ void Hotspots::evaluate() {
+ 		id = 0;
+ 	}
+ 
++	_inputActive = inputActive;
++	if (hasInput)
++		g_system->setFeatureState(OSystem::kFeatureVirtualKeyboard, false);
++
+ 	if ((id & 0xFFF) == inputId)
+ 		matchInputStrings(inputs);
+ 
+diff --git a/engines/gob/hotspots.h b/engines/gob/hotspots.h
+index 3555d211..35eaf962 100644
+--- a/engines/gob/hotspots.h
++++ b/engines/gob/hotspots.h
+@@ -118,6 +118,8 @@ public:
+ #endif
+ 
+ private:
++	bool _inputActive = false; // adibou-web patch: a text input field waits for typing
++
+ 	struct Hotspot {
+ 		uint16  id;
+ 		uint16  left;
+diff --git a/engines/gob/inter.cpp b/engines/gob/inter.cpp
+index b7498135..6d8e4c91 100644
+--- a/engines/gob/inter.cpp
++++ b/engines/gob/inter.cpp
+@@ -76,6 +76,8 @@ void Inter::setupOpcodes() {
+ void Inter::executeOpcodeDraw(byte i) {
+ 	debugC(1, kDebugDrawOp, "opcodeDraw %d [0x%X] (%s)", i, i, getDescOpcodeDraw(i));
+ 
++	if (i == 0xAE || i == 0xE6)
++		warning("DBGM draw 0x%X tot=%s pos=%d", i, _vm->_game->_curTotFile.c_str(), (int)_vm->_game->_script->pos());
+ 	if (_opcodesDraw[i].proc && _opcodesDraw[i].proc->isValid())
+ 		(*_opcodesDraw[i].proc)();
+ 	else
+@@ -110,7 +112,7 @@ void Inter::executeOpcodeGob(int i, OpGobParams &params) {
+ 	}
+ 
+ 	_vm->_game->_script->skip(params.paramCount << 1);
+-	warning("unimplemented opcodeGob: %d [0x%X]", i, i);
++	warning("unimplemented opcodeGob: %d [0x%X] DBGM tot=%s pos=%d", i, i, _vm->_game->_curTotFile.c_str(), (int)_vm->_game->_script->pos());
+ }
+ 
+ const char *Inter::getDescOpcodeDraw(byte i) {
+@@ -359,8 +361,10 @@ void Inter::callSub(int16 retFlag) {
+ 				_vm->_game->_globalFuncCallStack.top().type = kEvaluateHotspots;
+ 			_vm->_game->_hotspots->evaluate();
+ 		}
+-		else
++		else {
++			warning("DBGM callSub bad block %d tot=%s pos=%d", block, _vm->_game->_curTotFile.c_str(), (int)_vm->_game->_script->pos());
+ 			error("Unknown block type %d in Inter::callSub()", block);
++		}
+ 	}
+ 
+ 	if (!_vm->_game->_script->isFinished() && (_vm->_game->_script->pos() == 0))
+diff --git a/engines/gob/inter.h b/engines/gob/inter.h
+index 91a5ae58..eaed6cb4 100644
+--- a/engines/gob/inter.h
++++ b/engines/gob/inter.h
+@@ -743,7 +743,8 @@ protected:
+ 	void o7_openDatabase();
+ 	void o7_openDatabaseTable();
+ 	void o7_closeDatabaseTable();
+-	void o7_draw0xAE();
++	void o7_closeDatabase();
++	void o7_getDatabaseRecordCount();
+ 	void o7_openDatabaseIndex();
+ 	void o7_findDatabaseRecord();
+ 	void o7_findNextDatabaseRecord();
+@@ -773,6 +774,7 @@ protected:
+ 	void o7_draw0xE7();
+ 	void o7_draw0xE8();
+ 	void o7_draw0xE9();
++	void o7_musiqueTrackStub();
+ 	void o7_draw0xF0();
+ 	void o7_executeModAddEvent();
+ 	void o7_executeModSetLength();
+diff --git a/engines/gob/inter_v7.cpp b/engines/gob/inter_v7.cpp
+index 0214acb7..7d7caf2c 100644
+--- a/engines/gob/inter_v7.cpp
++++ b/engines/gob/inter_v7.cpp
+@@ -100,7 +100,8 @@ void Inter_v7::setupOpcodesDraw() {
+ 	OPCODEDRAW(0xAA, o7_openDatabase);
+ 	OPCODEDRAW(0xAC, o7_openDatabaseTable);
+ 	OPCODEDRAW(0xAD, o7_closeDatabaseTable);
+-	OPCODEDRAW(0xAE, o7_draw0xAE);
++	OPCODEDRAW(0xAB, o7_closeDatabase);
++	OPCODEDRAW(0xAE, o7_getDatabaseRecordCount);
+ 	OPCODEDRAW(0xAF, o7_openDatabaseIndex);
+ 	OPCODEDRAW(0xB0, o7_findDatabaseRecord);
+ 	OPCODEDRAW(0xB1, o7_findNextDatabaseRecord);
+@@ -129,7 +130,10 @@ void Inter_v7::setupOpcodesDraw() {
+ 	OPCODEDRAW(0xE6, o7_draw0xE6);
+ 	OPCODEDRAW(0xE7, o7_draw0xE7);
+ 	OPCODEDRAW(0xE8, o7_draw0xE8);
+-	OPCODEDRAW(0xE8, o7_draw0xE9);
++	OPCODEDRAW(0xE9, o7_draw0xE9);
++	// adibou-web patch: Musique "Muzikotron" track opcodes, stubbed but reading their exact parameters
++	for (byte op : {0xEA, 0xEB, 0xEC, 0xED, 0xEE, 0xF3, 0xF8})
++		OPCODEDRAW(op, o7_musiqueTrackStub);
+ 	OPCODEDRAW(0xF0, o7_draw0xF0);
+ 	OPCODEDRAW(0xF2, o7_executeModAddEvent);
+ 	OPCODEDRAW(0xF4, o7_executeModSetLength);
+@@ -1289,10 +1293,26 @@ void Inter_v7::o7_closeDatabaseTable() {
+ 	database.closeTable(tableName);
+ }
+ 
+-void Inter_v7::o7_draw0xAE() {
+-	_vm->_game->_script->readValExpr();
+-	_vm->_game->_script->readValExpr();
+-	warning("STUB: o7_draw0xAE (Adibou/Musique)");
++void Inter_v7::o7_closeDatabase() {
++	_databases.erase(_vm->_game->_script->evalString());
++}
++
++void Inter_v7::o7_getDatabaseRecordCount() {
++	// adibou-web patch: the scripts pass a third parameter, the variable receiving the count.
++	// Reading only two parameters desynchronized the script (Musique: "Unknown block type").
++	Common::String databaseName = _vm->_game->_script->evalString();
++	Common::String tableName = _vm->_game->_script->evalString();
++	uint16 varIndex = _vm->_game->_script->readVarIndex();
++
++	uint32 count = 0;
++	dBase *table = _databases.contains(databaseName) ? _databases.getVal(databaseName).getTable(tableName) : nullptr;
++	if (table) {
++		for (const dBase::Record &record : table->getRecords())
++			if (!record.deleted)
++				count++;
++	}
++
++	WRITE_VAR_OFFSET(varIndex, count);
+ }
+ 
+ void Inter_v7::o7_openDatabaseIndex() {
+@@ -1589,9 +1609,19 @@ void Inter_v7::o7_draw0xE8() {
+ }
+ 
+ void Inter_v7::o7_draw0xE9() {
++	// Track status query: report the track as finished, so that no script waits for it forever
+ 	_vm->_game->_script->readVarIndex();
+-	_vm->_game->_script->readVarIndex();
+-	warning("STUB: o7_draw0xE8 (Adibou/Musique)");
++	WRITE_VAR_OFFSET(_vm->_game->_script->readVarIndex(), 1);
++	warning("STUB: o7_draw0xE9 (Adibou/Musique)");
++}
++
++void Inter_v7::o7_musiqueTrackStub() {
++	// The opcode byte was just read: 0xEA/0xED take 3 variables, 0xEC 4, the others 2
++	byte op = _vm->_game->_script->getData()[_vm->_game->_script->pos() - 1];
++	int count = (op == 0xEC) ? 4 : ((op == 0xEA || op == 0xED) ? 3 : 2);
++	for (int i = 0; i < count; i++)
++		_vm->_game->_script->readVarIndex();
++	debugC(1, kDebugDrawOp, "STUB: Musique track opcode 0x%X", op);
+ }
+ 
+ void Inter_v7::o7_draw0xF0() {
+diff --git a/engines/gob/util.cpp b/engines/gob/util.cpp
+index 4282bc50..4d3b5994 100644
+--- a/engines/gob/util.cpp
++++ b/engines/gob/util.cpp
+@@ -184,7 +184,7 @@ void Util::addKeyToBuffer(const Common::KeyState &key) {
+ }
+ 
+ bool Util::getKeyFromBuffer(Common::KeyState &key) {
+-	if (_keyBufferHead == _keyBufferTail) return false;
++	if (_keepKeys || _keyBufferHead == _keyBufferTail) return false;
+ 
+ 	key = _keyBuffer[_keyBufferTail];
+ 	_keyBufferTail = (_keyBufferTail + 1) % KEYBUFSIZE;
+@@ -404,6 +404,10 @@ void Util::waitMouseRelease(char drawMouse) {
+ 	int16 mouseX;
+ 	int16 mouseY;
+ 
++	// adibou-web patch: checkKeys() pops a key each time and this loop dropped it, so keys
++	// typed while the button was held (a tap holds it >= 150 ms) were lost. Keep them.
++	bool keepKeys = _keepKeys;
++	_keepKeys = true;
+ 	_vm->_game->checkKeys(&mouseX, &mouseY, &buttons, drawMouse);
+ 	while (buttons != 0) {
+ 		if (drawMouse != 0)
+@@ -411,6 +415,7 @@ void Util::waitMouseRelease(char drawMouse) {
+ 		delay(10);
+ 		_vm->_game->checkKeys(&mouseX, &mouseY, &buttons, drawMouse);
+ 	}
++	_keepKeys = keepKeys;
+ }
+ 
+ void Util::forceMouseUp(bool onlyWhenSynced) {
+diff --git a/engines/gob/util.h b/engines/gob/util.h
+index c2475522..05f5c9f2 100644
+--- a/engines/gob/util.h
++++ b/engines/gob/util.h
+@@ -85,6 +85,9 @@ enum ShortKey {
+ 
+ class Util {
+ public:
++	// adibou-web patch: while true, keys stay in the buffer (see waitMouseRelease(), Hotspots::call()).
++	bool _keepKeys = false;
++
+ 	struct ListNode;
+ 	struct ListNode {
+ 		void *pData;
+diff --git a/engines/gob/videoplayer.cpp b/engines/gob/videoplayer.cpp
+index e10e6e50..dab2aea8 100644
+--- a/engines/gob/videoplayer.cpp
++++ b/engines/gob/videoplayer.cpp
+@@ -278,7 +278,9 @@ int VideoPlayer::openVideo(bool primary, const Common::String &file, Properties
+ 
+ 				if (video->decoder->isPaletted() && video->surface->getBPP() > 1) {
+ 					// The decoder will write into the temporary surface used for high color conversion
+-					video->tmpSurfBppConversion.reset(new Graphics::Surface());
++					// adibou-web patch: SurfaceDeleter frees the pixels too. A plain reset() only deleted
++					// the Surface object, leaking its buffer (640x480 bytes) at every video opened.
++					video->tmpSurfBppConversion = Common::SharedPtr<Graphics::Surface>(new Graphics::Surface(), Graphics::SurfaceDeleter());
+ 					video->tmpSurfBppConversion->create(decodeTarget->getWidth(),
+ 														decodeTarget->getHeight(),
+ 														video->decoder->getPixelFormat());
+@@ -424,6 +426,13 @@ void VideoPlayer::waitSoundEnd(int slot) {
+ 
+ bool VideoPlayer::lastFrameReached(Video &video, Properties &properties) {
+ 	if (_vm->getGameType() == kGameTypeAdibou2 || _vm->getGameType() == kGameTypeAdi4) {
++		// adibou-web patch: the script sometimes asks for a frame past the end of the
++		// video (e.g. frames 0..279, lastFrame 280). The decoder cannot go further, and
++		// playFrame() then moves startFrame back, so the loop in play() never ends and
++		// the game hangs. Stop at the end of the video instead.
++		if (video.decoder->endOfVideo() && !video.live &&
++				properties.startFrame >= (int32)(video.decoder->getFrameCount() - 1))
++			return true;
+ 		return properties.startFrame >= properties.lastFrame;
+ 	} else {
+ 		return (properties.startFrame == properties.lastFrame ||
+@@ -889,7 +898,9 @@ void VideoPlayer::checkAbort(Video &video, Properties &properties) {
+ 		_vm->_util->getMouseState(&_vm->_global->_inter_mouseX,
+ 				&_vm->_global->_inter_mouseY, &_vm->_game->_mouseButtons);
+ 
+-		int16 key = _vm->_util->checkKey();
++		// adibou-web patch: a live (background) video must not take keys from the buffer:
++		// a face animation on the name screen swallowed the letters typed meanwhile.
++		int16 key = video.live ? 0 : _vm->_util->checkKey();
+ 		_vm->_inter->storeKey(key);
+ 
+ 		// Check for that specific key

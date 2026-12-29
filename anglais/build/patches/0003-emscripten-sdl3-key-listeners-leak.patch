@@ -1,0 +1,28 @@
+diff --git a/backends/platform/sdl/emscripten/emscripten.cpp b/backends/platform/sdl/emscripten/emscripten.cpp
+index b6794c84..4d239515 100644
+--- a/backends/platform/sdl/emscripten/emscripten.cpp
++++ b/backends/platform/sdl/emscripten/emscripten.cpp
+@@ -31,6 +31,7 @@
+ #include "backends/mutex/null/null-mutex.h"
+ #include "backends/fs/emscripten/emscripten-fs-factory.h"
+ #include "backends/platform/sdl/emscripten/emscripten.h"
++#include "backends/platform/sdl/sdl-sys.h"
+ #include "backends/timer/emscripten/emscripten-timer.h"
+ #include "common/file.h"
+ #ifdef USE_TTS
+@@ -128,6 +129,15 @@ void OSystem_Emscripten::init() {
+ 	// being loaded over HTTP.
+ 	_timerManager = new EmscriptenTimerManager();
+ 
++	// adibou-web patch: name the keyboard element explicitly. With no hint, SDL 3.2.4's
++	// Emscripten_UnregisterEventHandlers() tests *EMSCRIPTEN_EVENT_TARGET_WINDOW (pointer 2,
++	// reads 0) and never removes its key listeners. ScummVM recreates the SDL window several
++	// times, so the listeners pile up on window: one browser keydown became up to 6 SDL key
++	// events (5 marked as repeats), and the game typed each letter 6 times.
++	// "#window" is not a CSS selector: map it to window (Emscripten's documented way).
++	EM_ASM({ specialHTMLTargets["#window"] = window; });
++	SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#window");
++
+ 	// Initialze File System Factory
+ 	EmscriptenFilesystemFactory *fsFactory = new EmscriptenFilesystemFactory();
+ 	_fsFactory = fsFactory;

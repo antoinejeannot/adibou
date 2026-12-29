@@ -1,0 +1,15 @@
+{
+  "short_name": "Adibou 2",
+  "name": "Adibou 2",
+  "icons": [
+    { "src": "scummvm-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "scummvm-512.png", "type": "image/png", "sizes": "512x512" }
+  ],
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "fr"
+}

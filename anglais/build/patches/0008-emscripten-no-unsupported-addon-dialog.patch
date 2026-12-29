@@ -1,0 +1,23 @@
+--- a/backends/platform/sdl/emscripten/emscripten.cpp
++++ b/backends/platform/sdl/emscripten/emscripten.cpp
+@@ -33,6 +33,7 @@
+ #include "backends/platform/sdl/emscripten/emscripten.h"
+ #include "backends/platform/sdl/sdl-sys.h"
+ #include "backends/timer/emscripten/emscripten-timer.h"
++#include "common/config-manager.h"
+ #include "common/file.h"
+ #ifdef USE_TTS
+ #include "backends/text-to-speech/emscripten/emscripten-text-to-speech.h"
+@@ -117,6 +118,12 @@
+ 	_mixerManager = new EmscriptenSdlMixerManager();
+ 	_mixerManager->init();
+ 
++	// adibou-web patch: no "add-on not fully supported" dialog before each start (the Musique and
++	// Anglais CDs are marked unstable); a child would press Cancel and land in the launcher.
++	// Only when the user's scummvm.ini does not set it, so existing installs get it too.
++	if (!ConfMan.hasKey("enable_unsupported_game_warning", Common::ConfigManager::kApplicationDomain))
++		ConfMan.setBool("enable_unsupported_game_warning", false, Common::ConfigManager::kApplicationDomain);
++
+ 	// Invoke parent implementation of this method
+ 	OSystem_POSIX::initBackend();
+ }

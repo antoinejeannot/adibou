@@ -1,0 +1,29 @@
+diff --git a/engines/gob/mult_v2.cpp b/engines/gob/mult_v2.cpp
+index 22bc5cf2..fe48b8a4 100644
+--- a/engines/gob/mult_v2.cpp
++++ b/engines/gob/mult_v2.cpp
+@@ -36,6 +36,7 @@
+ #include "gob/game.h"
+ #include "gob/script.h"
+ #include "gob/resources.h"
++#include "gob/dataio.h"
+ #include "gob/goblin.h"
+ #include "gob/inter.h"
+ #include "gob/scenery.h"
+@@ -821,6 +822,16 @@ void Mult_v2::newCycleAnim(Mult_Object &animObj) {
+ 	case 6:
+ 	case 7:
+ 		animData.frame--;
++		if (_vm->getGameType() == kGameTypeAdibou2 && (animData.animation < 0) && (animObj.videoSlot > 0) &&
++				_vm->_dataIO->hasFile("BA_LIBMO.TOT")) {
++			// Anglais (BA_LIBMO "GestionRegle") follows a video through this byte and adds 255 once
++			// when it wraps, then waits for frameCount - 1. A video of 257..511 frames must end on
++			// frameCount & 0xFF to reach it (C6AUUX01 261, M0MUUX04 279, V2AUUX01 325, O0MUUX01 332).
++			// The script cannot count past 510: from 512 frames, end on 255, its highest value.
++			int32 frameCount = _vm->_vidPlayer->getFrameCount(animObj.videoSlot - 1);
++			if (frameCount > 256)
++				animData.frame = (frameCount < 512) ? (frameCount & 0xFF) : 0xFF;
++		}
+ 		animData.isPaused = 1;
+ 
+ 		if ((animData.animation < 0) && (animObj.videoSlot > 0)) {

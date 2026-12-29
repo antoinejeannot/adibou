@@ -1,0 +1,28 @@
+diff --git a/engines/gob/inter_v6.cpp b/engines/gob/inter_v6.cpp
+index b9d17ac9..9c8bfdc7 100644
+--- a/engines/gob/inter_v6.cpp
++++ b/engines/gob/inter_v6.cpp
+@@ -446,12 +446,20 @@ void Inter_v6::o6_assign(OpFuncParams &params) {
+ 			break;
+ 
+ 		case TYPE_VAR_STR:
+-		case TYPE_ARRAY_STR:
++		case TYPE_ARRAY_STR: {
++			// adibou-web patch: Adibou 2 Musique (BZ_*.TOT) assigns 8 note names in one go
++			// ("a = DO3, RE, ..."), and needs a slot of 4 * animDataSize bytes per string, as in
++			// Expression::parseVarIndex(); with the upstream stride they overwrote each other.
++			// Other CDs need the upstream stride (Sciences builds an empty TOT name with 4x).
++			uint32 stride = _vm->_global->_inter_animDataSize;
++			if (_vm->getGameType() == kGameTypeAdibou2 && _vm->_game->_curTotFile.hasPrefixIgnoreCase("BZ_"))
++				stride *= 4;
+ 			if (srcType == TYPE_IMM_INT16)
+-				WRITE_VARO_UINT8(dest + i * _vm->_global->_inter_animDataSize, result);
++				WRITE_VARO_UINT8(dest + i * stride, result);
+ 			else
+-				WRITE_VARO_STR(dest + i * _vm->_global->_inter_animDataSize, _vm->_game->_script->getResultStr());
++				WRITE_VARO_STR(dest + i * stride, _vm->_game->_script->getResultStr());
+ 			break;
++		}
+ 
+ 		default:
+ 			break;

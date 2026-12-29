@@ -1,0 +1,97 @@
+--- a/engines/gob/in
++++ b/engines/gob/in
+@@ -743,7 +743,8 @@
+ 	void o7_openDatabase();
+ 	void o7_openDatabaseTable();
+ 	void o7_closeDatabaseTable();
+-	void o7_draw0xAE();
++	void o7_closeDatabase();
++	void o7_getDatabaseRecordCount();
+ 	void o7_openDatabaseIndex();
+ 	void o7_findDatabaseRecord();
+ 	void o7_findNextDatabaseRecord();
+@@ -773,6 +774,7 @@
+ 	void o7_draw0xE7();
+ 	void o7_draw0xE8();
+ 	void o7_draw0xE9();
++	void o7_musiqueTrackStub();
+ 	void o7_draw0xF0();
+ 	void o7_executeModAddEvent();
+ 	void o7_executeModSetLength();
+--- a/engines/gob/in
++++ b/engines/gob/in
+@@ -100,7 +100,8 @@
+ 	OPCODEDRAW(0xAA, o7_openDatabase);
+ 	OPCODEDRAW(0xAC, o7_openDatabaseTable);
+ 	OPCODEDRAW(0xAD, o7_closeDatabaseTable);
+-	OPCODEDRAW(0xAE, o7_draw0xAE);
++	OPCODEDRAW(0xAB, o7_closeDatabase);
++	OPCODEDRAW(0xAE, o7_getDatabaseRecordCount);
+ 	OPCODEDRAW(0xAF, o7_openDatabaseIndex);
+ 	OPCODEDRAW(0xB0, o7_findDatabaseRecord);
+ 	OPCODEDRAW(0xB1, o7_findNextDatabaseRecord);
+@@ -129,7 +130,10 @@
+ 	OPCODEDRAW(0xE6, o7_draw0xE6);
+ 	OPCODEDRAW(0xE7, o7_draw0xE7);
+ 	OPCODEDRAW(0xE8, o7_draw0xE8);
+-	OPCODEDRAW(0xE8, o7_draw0xE9);
++	OPCODEDRAW(0xE9, o7_draw0xE9);
++	// adibou-web patch: Musique "Muzikotron" track opcodes, stubbed but reading their exact parameters
++	for (byte op : {0xEA, 0xEB, 0xEC, 0xED, 0xEE, 0xF3, 0xF8})
++		OPCODEDRAW(op, o7_musiqueTrackStub);
+ 	OPCODEDRAW(0xF0, o7_draw0xF0);
+ 	OPCODEDRAW(0xF2, o7_executeModAddEvent);
+ 	OPCODEDRAW(0xF4, o7_executeModSetLength);
+@@ -1289,10 +1293,26 @@
+ 	database.closeTable(tableName);
+ }
+ 
+-void Inter_v7::o7_draw0xAE() {
+-	_vm->_game->_script->readValExpr();
+-	_vm->_game->_script->readValExpr();
+-	warning("STUB: o7_draw0xAE (Adibou/Musique)");
++void Inter_v7::o7_closeDatabase() {
++	_databases.erase(_vm->_game->_script->evalString());
++}
++
++void Inter_v7::o7_getDatabaseRecordCount() {
++	// adibou-web patch: the scripts pass a third parameter, the variable receiving the count.
++	// Reading only two parameters desynchronized the script (Musique: "Unknown block type").
++	Common::String databaseName = _vm->_game->_script->evalString();
++	Common::String tableName = _vm->_game->_script->evalString();
++	uint16 varIndex = _vm->_game->_script->readVarIndex();
++
++	uint32 count = 0;
++	dBase *table = _databases.contains(databaseName) ? _databases.getVal(databaseName).getTable(tableName) : nullptr;
++	if (table) {
++		for (const dBase::Record &record : table->getRecords())
++			if (!record.deleted)
++				count++;
++	}
++
++	WRITE_VAR_OFFSET(varIndex, count);
+ }
+ 
+ void Inter_v7::o7_openDatabaseIndex() {
+@@ -1589,9 +1609,19 @@
+ }
+ 
+ void Inter_v7::o7_draw0xE9() {
+-	_vm->_game->_script->readVarIndex();
++	// Track status query: report the track as finished, so that no script waits for it forever
+ 	_vm->_game->_script->readVarIndex();
+-	warning("STUB: o7_draw0xE8 (Adibou/Musique)");
++	WRITE_VAR_OFFSET(_vm->_game->_script->readVarIndex(), 1);
++	warning("STUB: o7_draw0xE9 (Adibou/Musique)");
++}
++
++void Inter_v7::o7_musiqueTrackStub() {
++	// The opcode byte was just read: 0xEA/0xED take 3 variables, 0xEC 4, the others 2
++	byte op = _vm->_game->_script->getData()[_vm->_game->_script->pos() - 1];
++	int count = (op == 0xEC) ? 4 : ((op == 0xEA || op == 0xED) ? 3 : 2);
++	for (int i = 0; i < count; i++)
++		_vm->_game->_script->readVarIndex();
++	debugC(1, kDebugDrawOp, "STUB: Musique track opcode 0x%X", op);
+ }
+ 
+ void Inter_v7::o7_draw0xF0() {

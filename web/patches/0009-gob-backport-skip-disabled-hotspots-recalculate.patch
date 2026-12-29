@@ -1,0 +1,19 @@
+Backport from ScummVM master (after v2026.4.0): Hotspots::recalculate() skips disabled
+hotspots in Adibou 2 / Adi 4. Without it, the maps of the Sciences application ignore clicks.
+
+diff --git a/engines/gob/hotspots.cpp b/engines/gob/hotspots.cpp
+index b944ac74..4b397917 100644
+--- a/engines/gob/hotspots.cpp
++++ b/engines/gob/hotspots.cpp
+@@ -321,6 +321,11 @@ void Hotspots::recalculate(bool force) {
+ 			// Not forcing a special hotspot
+ 			continue;
+ 
++		if (_vm->getGameType() == kGameTypeAdibou2 || _vm->getGameType() == kGameTypeAdi4) {
++			if ((spot.getState() & kStateFilledDisabled) != kStateFilled)
++				continue;
++		}
++
+ 		if (spot.funcPos == 0)
+ 			// Simple coordinates don't need update
+ 			continue;

@@ -1,0 +1,250 @@
+shot initial
+move 170 165
+wait 300
+click 170 165 150
+wait 7000
+shot avatar
+move 270 212
+wait 300
+click 270 212 150
+wait 9000
+shot name
+shot now
+move 320 190
+wait 300
+click 320 190 150
+wait 6000
+shot now2
+move 320 190
+wait 300
+click 320 190 150
+wait 500
+key m
+key i
+key a
+wait 700
+key Enter
+wait 1500
+shot named
+move 215 437
+wait 300
+click 215 437 150
+wait 10500
+shot garden
+shot z1
+move 320 268
+wait 300
+click 320 268 150
+wait 600
+key m
+wait 300
+key i
+wait 300
+key a
+wait 800
+shot z2
+key Enter
+wait 1200
+move 215 437
+wait 300
+click 215 437 150
+wait 11000
+shot z3
+move 215 437
+wait 300
+click 215 437 150
+wait 14000
+shot garden2
+move 590 337
+wait 450
+click 590 337 150
+wait 9500
+shot apps
+reload
+wait 11500
+shot profile2
+move 445 165
+wait 400
+click 445 165 150
+wait 13000
+shot select
+move 590 337
+wait 400
+click 590 337 150
+wait 10000
+shot apps2
+eval window.carBouEnabled=true
+move 165 115
+wait 600
+click 165 115 150
+wait 22000
+shot science1
+eval window.addEventListener('carbou-launch',e=>console.log('LAUNCH',JSON.stringify(e.detail.input)))
+move 215 302
+wait 400
+click 215 302 150
+wait 4500
+shot car1
+shot car2
+eval Array.from(FS.readdir('/home/web_user/saves/')).filter(x=>x.includes('carbou')||x.includes('gie'))
+reload
+wait 9000
+eval window.carBouEnabled
+move 445 165
+wait 400
+click 445 165 150
+wait 11000
+move 590 337
+wait 400
+click 590 337 150
+wait 8800
+shot apps3
+move 165 115
+wait 500
+click 165 115 150
+wait 13000
+shot sci2
+move 600 441
+wait 550
+click 600 441 150
+wait 6500
+shot help
+shot afterhelp
+move 215 302
+wait 400
+click 215 302 200
+wait 6100
+shot clickcar
+eval location.href
+move 318 264
+wait 400
+click 318 264 180
+wait 9500
+shot actual
+click 445 165
+wait 15000
+click 590 337
+wait 12000
+click 165 115
+wait 20000
+shot integration-map
+eval (()=>{const p='/home/web_user/saves/adibou2.carbou_01_pho';return Array.from(FS.readFile(p))})()
+move 215 302
+wait 700
+click 215 302 200
+wait 6500
+shot integration-level
+click 200 285
+wait 3000
+eval [location.href,sessionStorage.getItem('drive')]
+wait 18000
+shot integration-drive
+eval (()=>{const w=frames[0];return [w.document.querySelector('#canvas').getBoundingClientRect().toJSON(),w.innerWidth,w.innerHeight]})()
+eval (()=>{const w=frames[0];for(const [key,keyCode] of [['ArrowUp',38],['ArrowRight',39]]) w.dispatchEvent(new KeyboardEvent('keydown',{key,code:key,keyCode,bubbles:true}));})()
+wait 2400
+eval (()=>{const w=frames[0];for(const [key,keyCode] of [['ArrowUp',38],['ArrowRight',39]]) w.dispatchEvent(new KeyboardEvent('keyup',{key,code:key,keyCode,bubbles:true}));})()
+shot integration-moved
+eval window.hitCar=async(x,y)=>{const w=frames[0],c=w.document.querySelector('#canvas'),r=c.getBoundingClientRect();for(const [type,buttons] of [['mousemove',0],['mousedown',1],['mouseup',0]]){c.dispatchEvent(new w.MouseEvent(type,{clientX:r.x+r.width*x,clientY:r.y+r.height*y,buttons,bubbles:true,view:w}));await new Promise(ok=>setTimeout(ok,350));}}
+eval hitCar(.88,.905)
+wait 2500
+shot integration-door
+eval (()=>{const el=document.createElement('div');el.id='canvas';el.style.cssText='position:fixed;inset:0;pointer-events:none';document.body.append(el)})()
+move 555 434
+wait 600
+click 555 434 350
+wait 3500
+shot integration-confirm
+click 612 201 3200
+wait 800
+move 560 432
+wait 800
+click 560 432 350
+wait 4500
+shot integration-oui
+eval frames[0]?.document?.pointerLockElement?.id
+move 247 256
+wait 600
+click 247 256 350
+wait 17000
+shot integration-return
+eval [location.href,sessionStorage.getItem('drive'),new TextDecoder().decode(FS.readFile('/home/web_user/saves/adibou2.carbou_01_pho').slice(47))]
+move 600 440
+wait 600
+click 600 440
+wait 3500
+shot integration-leave
+click 315 120
+wait 8000
+eval new TextDecoder().decode(FS.readFile('/home/web_user/saves/adibou2.carbou_01_pho').slice(48))
+shot integration-after-save
+reload
+wait 9000
+click 445 165
+wait 15000
+click 590 337
+wait 12000
+click 165 115
+wait 20000
+shot final-science
+move 215 302
+wait 600
+click 215 302
+wait 10000
+eval [location.href,sessionStorage.getItem('drive')]
+shot final-launch
+eval (()=>{if(location.pathname==='/car.html'){const el=document.createElement('div');el.id='canvas';el.style.cssText='position:fixed;inset:0;pointer-events:none';document.body.append(el)}})()
+wait 14000
+click 612 201 3200
+wait 800
+move 560 432
+wait 800
+click 560 432 350
+wait 4500
+shot final-door
+move 247 256
+wait 600
+click 247 256 350
+wait 17000
+shot final-return
+eval [location.href,sessionStorage.getItem('drive'),new TextDecoder().decode(FS.readFile('/home/web_user/saves/adibou2.carbou_01_pho').slice(48))]
+move 215 302
+wait 600
+click 215 302
+wait 4000
+eval (()=>{const s=JSON.parse(sessionStorage.getItem('drive'));return {child:String.fromCharCode(...s.child.slice(8,11)),input:s.input,vehicle:Array.from(new Int32Array(Uint8Array.from(s.vehicle).buffer))}})()
+eval (()=>{const el=document.createElement('div');el.id='canvas';el.style.cssText='position:fixed;inset:0;pointer-events:none';document.body.append(el)})()
+wait 24000
+click 612 201 3200
+wait 800
+move 560 432
+wait 800
+click 560 432 350
+wait 4500
+shot repeat-door
+move 247 256
+wait 600
+click 247 256 350
+wait 17000
+shot repeat-return
+eval [location.href,sessionStorage.getItem('drive'),new TextDecoder().decode(FS.readFile('/home/web_user/saves/adibou2.carbou_01_pho').slice(48))]
+eval (()=>{const values=HEAP32;const hits=[];for(let i=0;i<values.length-10;i++){if(values[i]===100&&values[i+3]===8&&values[i+5]===26206&&values[i+8]===9851)hits.push(Array.from(values.subarray(i,i+10)));}return {scienceVehicleAfterTwoDrives:hits}})()
+move 285 77
+wait 700
+click 285 77 220
+wait 6500
+shot qa-leave-sciences
+move 246 208
+wait 600
+click 246 208 240
+wait 12000
+shot qa-after-sciences
+eval ({stage:'after normal exit',pho:new TextDecoder().decode(FS.readFile('/home/web_user/saves/adibou2.carbou_01_pho').slice(48))})
+reload
+wait 11000
+shot qa-reloaded-profile
+move 445 165
+wait 450
+click 445 165 180
+wait 15000
+shot qa-reloaded-mia
+eval ({stage:'after reload and profile selection',pho:new TextDecoder().decode(FS.readFile('/home/web_user/saves/adibou2.carbou_01_pho').slice(48))})

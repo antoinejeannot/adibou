@@ -1,0 +1,120 @@
+diff --git a/backends/fs/emscripten/http-fs.cpp b/backends/fs/emscripten/http-fs.cpp
+index 7eecaf22..7639bb5b 100644
+--- a/backends/fs/emscripten/http-fs.cpp
++++ b/backends/fs/emscripten/http-fs.cpp
+@@ -135,6 +135,106 @@ EM_ASYNC_JS(bool, _httpFsFetchFile, (const char *url, byte *dataPtr, int dataSiz
+ 	return false;
+ });
+ 
++// adibou-web patch: read big files with HTTP Range requests, in blocks, instead of
++// downloading the whole file into memory (Adibou 2's INTROENV.ITK is 433 MB, which made the
++// wasm heap reach ~470 MB and crashed iOS Safari). Needs a server that answers 206.
++EM_ASYNC_JS(bool, _httpFsFetchRange, (const char *url, byte *dataPtr, int start, int length), {
++	url = UTF8ToString(url);
++	try {
++		const response = await fetch(url, { headers: { 'Range': 'bytes=' + start + '-' + (start + length - 1) } });
++		if (response.status == 206) {
++			const bytes = new Uint8Array(await response.arrayBuffer());
++			if (bytes.length == length) {
++				Module.writeArrayToMemory(bytes, dataPtr);
++				return true;
++			}
++		}
++		console.error("HTTPFilesystemNode: range " + start + "+" + length + " of " + url + " failed: HTTP " + response.status);
++	} catch (error) {
++		console.error(error);
++	}
++	return false;
++});
++
++class HTTPRangeReadStream : public Common::SeekableReadStream {
++	static const uint32 kBlockSize = 512 * 1024;
++	static const uint kMaxBlocks = 32; // cache: 16 MB per open file
++	struct Block {
++		int64 index;
++		uint32 lastUse;
++		byte *data;
++	};
++	Common::String _url;
++	int64 _size, _pos;
++	bool _err, _eos;
++	uint32 _clock;
++	Common::Array<Block> _blocks;
++
++	const byte *getBlock(int64 index) {
++		Block *slot = nullptr;
++		for (uint i = 0; i < _blocks.size(); i++) {
++			if (_blocks[i].index == index) {
++				_blocks[i].lastUse = ++_clock;
++				return _blocks[i].data;
++			}
++			if (!slot || _blocks[i].lastUse < slot->lastUse)
++				slot = &_blocks[i];
++		}
++		if (_blocks.size() < kMaxBlocks) {
++			_blocks.push_back(Block{-1, 0, new byte[kBlockSize]});
++			slot = &_blocks.back();
++		}
++		uint32 length = (uint32)MIN<int64>(kBlockSize, _size - index * kBlockSize);
++		slot->index = -1;
++		if (!_httpFsFetchRange(_url.c_str(), slot->data, (int)(index * kBlockSize), (int)length))
++			return nullptr;
++		slot->index = index;
++		slot->lastUse = ++_clock;
++		return slot->data;
++	}
++
++public:
++	HTTPRangeReadStream(const Common::String &url, int64 size) : _url(url), _size(size), _pos(0), _err(false), _eos(false), _clock(0) {}
++	~HTTPRangeReadStream() override {
++		for (uint i = 0; i < _blocks.size(); i++)
++			delete[] _blocks[i].data;
++	}
++	bool err() const override { return _err; }
++	void clearErr() override { _err = false; _eos = false; }
++	bool eos() const override { return _eos; }
++	int64 pos() const override { return _pos; }
++	int64 size() const override { return _size; }
++	bool seek(int64 offset, int whence = SEEK_SET) override {
++		int64 newPos = whence == SEEK_SET ? offset : (whence == SEEK_CUR ? _pos + offset : _size + offset);
++		if (newPos < 0 || newPos > _size)
++			return false;
++		_pos = newPos;
++		_eos = false;
++		return true;
++	}
++	uint32 read(void *dataPtr, uint32 dataSize) override {
++		uint32 done = 0;
++		while (done < dataSize) {
++			if (_pos >= _size) {
++				_eos = true;
++				break;
++			}
++			int64 index = _pos / kBlockSize;
++			const byte *block = getBlock(index);
++			if (!block) {
++				_err = true;
++				break;
++			}
++			uint32 offset = (uint32)(_pos - index * kBlockSize);
++			uint32 n = (uint32)MIN<int64>(MIN<int64>(dataSize - done, kBlockSize - offset), _size - _pos);
++			memcpy((byte *)dataPtr + done, block + offset, n);
++			done += n;
++			_pos += n;
++		}
++		return done;
++	}
++};
++
+ bool HTTPFilesystemNode::getChildren(AbstractFSList &myList, ListMode mode, bool hidden) const {
+ 	if (!_isValid) {
+ 		return false;
+@@ -214,6 +314,8 @@ AbstractFSNode *HTTPFilesystemNode::getParent() const {
+ 
+ Common::SeekableReadStream *HTTPFilesystemNode::createReadStream() {
+ 	debug(5, "*HTTPFilesystemNode::createReadStream() %s (size %d) ", _path.c_str(), _size);
++	if (_size > 4 * 1024 * 1024)
++		return new HTTPRangeReadStream(_url, _size); // adibou-web patch (see above)
+ 	Common::String fsCachePath = Common::normalizePath("/.cache/" + _path, '/');
+ 	POSIXFilesystemNode *cacheFile = new POSIXFilesystemNode(fsCachePath);
+ 	// todo: this should not be cached on the filesystem, but in memory

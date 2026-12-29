@@ -1,0 +1,73 @@
+diff --git a/engines/gob/hotspots.cpp b/engines/gob/hotspots.cpp
+index b944ac74..a45d642c 100644
+--- a/engines/gob/hotspots.cpp
++++ b/engines/gob/hotspots.cpp
+@@ -26,6 +26,7 @@
+  */
+ 
+ #include "common/str.h"
++#include "common/system.h"
+ 
+ #include "gob/hotspots.h"
+ #include "gob/global.h"
+@@ -1721,6 +1722,11 @@ void Hotspots::evaluate() {
+ 	_vm->_game->_forceHandleMouse = 0;
+ 	_vm->_util->clearKeyBuf();
+ 
++	// adibou-web patch: tell the backend while a text input field waits for typing, so a
++	// touch device can show its keyboard (no-op on backends without a virtual keyboard).
++	if (hasInput)
++		g_system->setFeatureState(OSystem::kFeatureVirtualKeyboard, true);
++
+ 	while ((id == 0) && !_vm->_inter->_terminate && !_vm->shouldQuit()) {
+ 		uint16 key = 0;
+ 		if (hasInput) {
+@@ -1773,6 +1779,9 @@ void Hotspots::evaluate() {
+ 		id = 0;
+ 	}
+ 
++	if (hasInput)
++		g_system->setFeatureState(OSystem::kFeatureVirtualKeyboard, false);
++
+ 	if ((id & 0xFFF) == inputId)
+ 		matchInputStrings(inputs);
+ 
+--- a/backends/platform/sdl/emscripten/emscripten.cpp
++++ b/backends/platform/sdl/emscripten/emscripten.cpp
+@@ -151,12 +151,21 @@
+ 		return true;
+ 	if (f == kFeatureNoQuit)
+ 		return true;
++	if (f == kFeatureVirtualKeyboard)
++		return true;
+ 	return OSystem_POSIX::hasFeature(f);
+ }
+ 
++// adibou-web patch: the engine asks for a virtual keyboard while a text field waits for
++// typing. Tell the page (Module.scummvmTextInput + a "scummvm-textinput" event); browsers
++// only open the device keyboard from a user gesture, so the page focuses an input on tap.
++static bool s_virtualKeyboard = false;
++
+ bool OSystem_Emscripten::getFeatureState(Feature f) {
+ 	if (f == kFeatureFullscreenMode) {
+ 		return isFullscreen();
++	} else if (f == kFeatureVirtualKeyboard) {
++		return s_virtualKeyboard;
+ 	} else {
+ 		return OSystem_POSIX::getFeatureState(f);
+ 	}
+@@ -165,6 +174,14 @@
+ void OSystem_Emscripten::setFeatureState(Feature f, bool enable) {
+ 	if (f == kFeatureFullscreenMode) {
+ 		toggleFullscreen(enable);
++	} else if (f == kFeatureVirtualKeyboard) {
++		if (s_virtualKeyboard != enable) {
++			s_virtualKeyboard = enable;
++			EM_ASM({
++				Module['scummvmTextInput'] = !!$0;
++				window.dispatchEvent(new CustomEvent('scummvm-textinput', { detail: !!$0 }));
++			}, enable);
++		}
+ 	} else {
+ 		OSystem_POSIX::setFeatureState(f, enable);
+ 	}

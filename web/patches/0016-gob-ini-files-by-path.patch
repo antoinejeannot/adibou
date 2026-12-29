@@ -1,0 +1,119 @@
+diff --git a/engines/gob/iniconfig.cpp b/engines/gob/iniconfig.cpp
+index 1d922b3f..16c134c8 100644
+--- a/engines/gob/iniconfig.cpp
++++ b/engines/gob/iniconfig.cpp
+@@ -26,6 +26,8 @@
+  */
+ 
+ #include "common/memstream.h"
++#include "common/config-manager.h"
++#include "common/fs.h"
+ 
+ #include "gob/iniconfig.h"
+ #include "gob/save/saveload.h"
+@@ -89,6 +91,48 @@ bool INIConfig::getConfig(const Common::String &file, Config &config) {
+ 	return true;
+ }
+ 
++// adibou-web patch: find a <CD> or <ME> file by its path inside one of the game data subdirectories
++// (the application discs). Each disc is in the search path flat, so a bare name such as
++// "Appli.pho" is ambiguous: Sciences, Musique and Anglais each have one (APPLI_05, Appli_07,
++// INSTALL1/APPLI_06). Case-insensitive, like the original DOS file system.
++static Common::FSNode findCdFile(const Common::String &file) {
++	Common::StringArray parts;
++	Common::String part;
++	for (const char c : file) {
++		if (c == '\\') {
++			if (!part.empty())
++				parts.push_back(part);
++			part.clear();
++		} else
++			part += c;
++	}
++	if (!part.empty())
++		parts.push_back(part);
++
++	Common::FSList discs;
++	Common::FSNode(ConfMan.getPath("path")).getChildren(discs, Common::FSNode::kListDirectoriesOnly);
++	for (const Common::FSNode &disc : discs) {
++		Common::FSNode node = disc;
++		bool found = true;
++		for (uint i = 0; found && i < parts.size(); i++) {
++			Common::FSList children;
++			found = node.getChildren(children, i + 1 < parts.size() ? Common::FSNode::kListDirectoriesOnly : Common::FSNode::kListFilesOnly);
++			bool match = false;
++			for (const Common::FSNode &child : children) {
++				if (child.getName().equalsIgnoreCase(parts[i])) {
++					node = child;
++					match = true;
++					break;
++				}
++			}
++			found = found && match;
++		}
++		if (found)
++			return node;
++	}
++	return Common::FSNode();
++}
++
+ bool INIConfig::readConfigFromDisk(const Common::String &file, bool isCd, Gob::INIConfig::Config &config) {
+ 	if (!isCd && _vm->_saveLoad->getSaveMode(file.c_str()) == SaveLoad::kSaveModeSave) {
+ 		debugC(3, kDebugFileIO, "Loading INI from save file \"%s\"", file.c_str());
+@@ -111,6 +155,19 @@ bool INIConfig::readConfigFromDisk(const Common::String &file, bool isCd, Gob::I
+ 		// it almost always manipulates base names
+ 		debugC(3, kDebugFileIO, "Loading INI from plain file \"%s\"", file.c_str());
+ 
++		// adibou-web patch: a path that keeps its directories ("APPLI_07\Appli.pho") is read
++		// from the disc that has it; otherwise, as before, by its base name.
++		if (file.contains('\\')) {
++			Common::FSNode node = findCdFile(file);
++			Common::SeekableReadStream *stream = node.exists() ? node.createReadStream() : nullptr;
++			bool loaded = stream && config.config->loadFromStream(*stream);
++			delete stream;
++			if (loaded)
++				return true;
++			const char *base = strrchr(file.c_str(), '\\');
++			return config.config->loadFromFile(Common::Path(base + 1));
++		}
++
+ 		if (!config.config->loadFromFile(Common::Path(file, '\\'))) {
+ 			return false;
+ 		}
+diff --git a/engines/gob/inter_v7.cpp b/engines/gob/inter_v7.cpp
+index ebbbcea1..7b0f7c35 100644
+--- a/engines/gob/inter_v7.cpp
++++ b/engines/gob/inter_v7.cpp
+@@ -1180,9 +1180,21 @@ void Inter_v7::o7_draw0xA0() {
+ }
+ 
+ 
++// adibou-web patch: an INI file keeps its directories ("APPLI_07\APPLI.PHO"), so that the INI cache
++// and the lookup tell the application discs apart. With the bare name, the first disc read won:
++// installing Musique after Anglais read Anglais's APPLI.PHO (no "TailleAppli": the install progress
++// bar divided by 0), and Musique's exercises got Anglais's TOT names ("No such TOT BA_MAISO.TOT").
++// Save files keep the bare name: SaveLoad matches them by name.
++static Common::String iniFileName(GobEngine *vm, const Common::String &base, const Common::String &full) {
++	if (full.contains('\\') && vm->_saveLoad->getSaveMode(base.c_str()) != SaveLoad::kSaveModeSave)
++		return full;
++	return base;
++}
++
+ void Inter_v7::o7_getINIValue() {
+ 	bool isCd = false;
+-	Common::String file = getFile(_vm->_game->_script->evalString(), true, &isCd);
++	Common::String path = _vm->_game->_script->evalString();
++	Common::String file = iniFileName(_vm, getFile(path.c_str(), true, &isCd), getFile(path.c_str(), false));
+ 
+ 	Common::String section = _vm->_game->_script->evalString();
+ 	Common::String key     = _vm->_game->_script->evalString();
+@@ -1203,7 +1215,8 @@ void Inter_v7::o7_getINIValue() {
+ 
+ void Inter_v7::o7_setINIValue() {
+ 	bool isCd = false;
+-	Common::String file = getFile(_vm->_game->_script->evalString(), true, &isCd);
++	Common::String path = _vm->_game->_script->evalString();
++	Common::String file = iniFileName(_vm, getFile(path.c_str(), true, &isCd), getFile(path.c_str(), false));
+ 
+ 	Common::String section = _vm->_game->_script->evalString();
+ 	Common::String key     = _vm->_game->_script->evalString();

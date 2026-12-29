@@ -1,0 +1,13 @@
+diff --git a/dists/emscripten/custom_shell-post.js b/dists/emscripten/custom_shell-post.js
+index 8ca26759..88af742c 100644
+--- a/dists/emscripten/custom_shell-post.js
++++ b/dists/emscripten/custom_shell-post.js
+@@ -6,5 +6,7 @@ JSEvents.removeAllHandlersOnTarget = function(){};
+ 
+ // Make sure to release any resources (e.g. RetroWave or Midi Devices) when leaving the page
+ window.addEventListener("beforeunload", function (e) {
+-	Module["_raise"](2); // SIGINT
++	// adibou-web patch: the page can be left before the wasm is ready (no _raise yet);
++	// calling it then threw and showed the red "Exception thrown" banner.
++	if (typeof Module["_raise"] === "function") Module["_raise"](2); // SIGINT
+ });

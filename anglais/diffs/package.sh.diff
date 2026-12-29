@@ -1,0 +1,10 @@
+--- a/scripts/package.sh
++++ b/scripts/package.sh
+@@ -25,6 +25,7 @@
+ cp "$HERE/config/manifest.json" "$DIST/manifest.json"
+ cp "$HERE/config/remote-log.js" "$DIST/remote-log.js"   # remote error reporter (debug aid)
+ cp "$HERE/config/audio-keepalive.js" "$DIST/audio-keepalive.js"   # iOS audio stall fix
++cp "$HERE/config/recvoc.js" "$DIST/recvoc.js"   # Anglais speech recognition (POST /__stt)
+ sips -z 180 180 "$DIST/scummvm-512.png" --out "$DIST/apple-touch-icon.png" >/dev/null
+ 
+ python3 -I - "$DIST/scummvm.html" "$HERE/config/head-inject.html" "$DIST/index.html" <<'PY'

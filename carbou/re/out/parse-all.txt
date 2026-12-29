@@ -1,0 +1,126 @@
+ALEA.DDD                   tex 26 mat 26 mesh 19 tris 48 sprites 8 hier 1
+CARBOU.DDD                 tex 3 mat 10 mesh 1 tris 304 sprites 0 hier 0
+CARFAN.DDD                 tex 3 mat 7 mesh 1 tris 302 sprites 0 hier 0
+CARGLOU.DDD                tex 3 mat 8 mesh 1 tris 302 sprites 0 hier 0
+CARPLOP.DDD                tex 3 mat 7 mesh 1 tris 322 sprites 0 hier 0
+CHATEAU.DDD                tex 50 mat 56 mesh 13 tris 360 sprites 92 hier 3
+CIRCUIT.DDD                tex 51 mat 59 mesh 34 tris 887 sprites 250 hier 2
+ENVI.DDD                   tex 34 mat 39 mesh 10 tris 637 sprites 27 hier 2
+ESPACE.DDD                 tex 74 mat 92 mesh 39 tris 961 sprites 172 hier 4
+FERME.DDD                  tex 62 mat 75 mesh 33 tris 918 sprites 116 hier 3
+GARAGE.DDD                 tex 59 mat 81 mesh 36 tris 1028 sprites 106 hier 4
+LALEA.DDD                  tex 15 mat 15 mesh 15 tris 40 sprites 1 hier 1
+LCHATEAU.DDD               tex 36 mat 51 mesh 13 tris 334 sprites 60 hier 3
+LCIRCUIT.DDD               tex 39 mat 47 mesh 22 tris 677 sprites 90 hier 2
+LENVI.DDD                  tex 31 mat 39 mesh 10 tris 612 sprites 20 hier 2
+LESPACE.DDD                tex 46 mat 66 mesh 37 tris 771 sprites 94 hier 4
+LFERME.DDD                 tex 44 mat 69 mesh 33 tris 854 sprites 73 hier 3
+LGARAGE.DDD                tex 41 mat 69 mesh 32 tris 662 sprites 61 hier 4
+LSAPIN.DDD                 tex 36 mat 57 mesh 27 tris 624 sprites 71 hier 5
+LTROUTE0.DDD               tex 47 mat 89 mesh 61 tris 1618 sprites 116 hier 8
+LVERGER.DDD                tex 39 mat 79 mesh 64 tris 970 sprites 65 hier 5
+LVILLE.DDD                 tex 43 mat 72 mesh 36 tris 960 sprites 74 hier 6
+RCIRCUIT.DDD               tex 20 mat 21 mesh 1 tris 180 sprites 0 hier 0
+ROUTE.DDD                  tex 20 mat 21 mesh 1 tris 1595 sprites 0 hier 0
+SALEA.DDD                  tex 15 mat 15 mesh 15 tris 40 sprites 1 hier 1
+SAPIN.DDD                  tex 45 mat 59 mesh 27 tris 678 sprites 102 hier 5
+SCHATEAU.DDD               tex 25 mat 48 mesh 12 tris 262 sprites 51 hier 3
+SCIRCUIT.DDD               tex 28 mat 46 mesh 15 tris 484 sprites 72 hier 2
+SENVI.DDD                  tex 21 mat 39 mesh 10 tris 288 sprites 19 hier 2
+SESPACE.DDD                tex 36 mat 64 mesh 31 tris 491 sprites 84 hier 4
+SFERME.DDD                 tex 33 mat 63 mesh 25 tris 458 sprites 38 hier 3
+SGARAGE.DDD                tex 31 mat 68 mesh 29 tris 404 sprites 59 hier 4
+SSAPIN.DDD                 tex 24 mat 49 mesh 24 tris 349 sprites 24 hier 5
+STROUTE0.DDD               tex 36 mat 82 mesh 42 tris 1019 sprites 66 hier 7
+SVERGER.DDD                tex 27 mat 76 mesh 59 tris 659 sprites 39 hier 5
+SVILLE.DDD                 tex 31 mat 69 mesh 36 tris 648 sprites 40 hier 6
+TROUTE0.DDD                tex 71 mat 100 mesh 65 tris 2119 sprites 171 hier 8
+VERGER.DDD                 tex 50 mat 85 mesh 80 tris 1618 sprites 104 hier 5
+VILLE.DDD                  tex 62 mat 84 mesh 45 tris 1314 sprites 132 hier 6
+XCHATEAU.DDD               tex 49 mat 56 mesh 13 tris 334 sprites 80 hier 3
+XCIRCUIT.DDD               tex 48 mat 56 mesh 30 tris 825 sprites 204 hier 2
+XENVI.DDD                  tex 34 mat 39 mesh 10 tris 612 sprites 25 hier 2
+XESPACE.DDD                tex 73 mat 92 mesh 39 tris 833 sprites 155 hier 4
+XFERME.DDD                 tex 62 mat 75 mesh 33 tris 854 sprites 103 hier 3
+XGARAGE.DDD                tex 57 mat 80 mesh 36 tris 734 sprites 90 hier 4
+XSAPIN.DDD                 tex 44 mat 59 mesh 27 tris 624 sprites 94 hier 5
+XTROUTE0.DDD               tex 71 mat 100 mesh 65 tris 1650 sprites 165 hier 8
+XVERGER.DDD                tex 49 mat 85 mesh 79 tris 1186 sprites 92 hier 5
+XVILLE.DDD                 tex 59 mat 81 mesh 45 tris 1152 sprites 104 hier 6
+COND3D.BMP                 400x240
+BMP decoded per folder { TEXTURES: 281, TEXNORM: 19, TEXLIGHT: 19, MAP: 107 }
+CIRCUIT0.PTH               158 pts circular
+CIRCUIT10.PTH              158 pts circular
+CIRCUIT100.PTH             158 pts circular
+CIRCUIT15.PTH              158 pts circular
+CIRCUIT20.PTH              158 pts circular
+CIRCUIT25.PTH              158 pts circular
+CIRCUIT30.PTH              158 pts circular
+CIRCUIT35.PTH              158 pts circular
+CIRCUIT40.PTH              158 pts circular
+CIRCUIT45.PTH              158 pts circular
+CIRCUIT5.PTH               158 pts circular
+CIRCUIT50.PTH              158 pts circular
+CIRCUIT55.PTH              158 pts circular
+CIRCUIT60.PTH              158 pts circular
+CIRCUIT65.PTH              158 pts circular
+CIRCUIT70.PTH              158 pts circular
+CIRCUIT75.PTH              158 pts circular
+CIRCUIT80.PTH              158 pts circular
+CIRCUIT85.PTH              158 pts circular
+CIRCUIT90.PTH              158 pts circular
+CIRCUIT95.PTH              158 pts circular
+CIRCUIT.DPH                316 pts circular
+CIRCUIT90.DPH              316 pts circular
+ROUTE50.VRT                990 pts
+ROUTE65.VRT                990 pts
+ROUTE70.VRT                990 pts
+ROUTE75.VRT                990 pts
+ROUTE80.VRT                990 pts
+ROUTE85.VRT                990 pts
+RCARBOU.QAD                0 verts 498 quads 498 nb lists
+RCARBOU3.QAD               0 verts 498 quads 498 nb lists
+ROUTE50.QAD                990 verts 498 quads 498 nb lists
+ROUTE65.QAD                990 verts 498 quads 498 nb lists
+ROUTE70.QAD                990 verts 498 quads 498 nb lists
+ROUTE75.QAD                990 verts 498 quads 498 nb lists
+ROUTE80.QAD                990 verts 498 quads 498 nb lists
+ROUTE85.QAD                990 verts 498 quads 498 nb lists
+ROAD.NFA                   1595 faces
+FEUX.SMA                   10 blocks, 9 actors, 21 sequences
+L_ALEA1.SMA                10 blocks, 9 actors, 105 sequences
+L_ALEA2.SMA                10 blocks, 9 actors, 114 sequences
+L_ALEA3.SMA                10 blocks, 9 actors, 118 sequences
+L_RACE.SMA                 2 blocks, 1 actors, 2 sequences
+L_VIE.SMA                  20 blocks, 19 actors, 20 sequences
+S_ALEA1.SMA                10 blocks, 9 actors, 105 sequences
+S_ALEA2.SMA                10 blocks, 9 actors, 114 sequences
+S_ALEA3.SMA                10 blocks, 9 actors, 118 sequences
+S_VIE.SMA                  18 blocks, 17 actors, 18 sequences
+X_ALEA1.SMA                17 blocks, 16 actors, 145 sequences
+X_ALEA2.SMA                18 blocks, 17 actors, 164 sequences
+X_ALEA3.SMA                17 blocks, 16 actors, 144 sequences
+X_RACE.SMA                 4 blocks, 3 actors, 6 sequences
+X_VIE.SMA                  35 blocks, 34 actors, 35 sequences
+L_ALEA1.POF                9 blocks, 0 actors, 0 sequences
+L_ALEA2.POF                9 blocks, 0 actors, 0 sequences
+L_ALEA3.POF                9 blocks, 0 actors, 0 sequences
+RACE.POF                   6 blocks, 0 actors, 0 sequences
+S_ALEA1.POF                9 blocks, 0 actors, 0 sequences
+S_ALEA2.POF                9 blocks, 0 actors, 0 sequences
+S_ALEA3.POF                9 blocks, 0 actors, 0 sequences
+X_ALEA1.POF                16 blocks, 0 actors, 0 sequences
+X_ALEA2.POF                16 blocks, 0 actors, 0 sequences
+X_ALEA3.POF                16 blocks, 0 actors, 0 sequences
+MODULES.INI                8 sections
+REGLAGES.INI               4 sections
+TEXBASEL.INI               57 sections
+TEXBASES.INI               52 sections
+TEXBASEX.INI               57 sections
+VIEWZONL.INI               71 sections
+VIEWZONS.INI               71 sections
+VIEWZONX.INI               71 sections
+VOLUMES.INI                1 sections
+
+S8B: 281 files, 21.1 min of audio; TAC: 94; total triangles in all DDD: 35601
+OK 923, FAIL 0

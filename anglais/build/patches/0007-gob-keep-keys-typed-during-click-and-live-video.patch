@@ -1,0 +1,107 @@
+--- a/engines/gob/hotspots.cpp
++++ b/engines/gob/hotspots.cpp
+@@ -520,6 +520,13 @@
+ void Hotspots::call(uint16 offset) {
+ 	debugC(4, kDebugHotspots, "Calling hotspot function %d", offset);
+ 
++	// adibou-web patch: a hotspot script run while a text field waits for typing (the click on
++	// the field runs one) polled the keyboard and its storeKey() cleared the buffer: letters
++	// typed right after tapping the field were lost. Leave the keys to the field.
++	bool keepKeys = _vm->_util->_keepKeys;
++	if (_inputActive)
++		_vm->_util->_keepKeys = true;
++
+ 	_vm->_game->_script->call(offset);
+ 
+ 	_shouldPush = true;
+@@ -534,6 +541,7 @@
+ 	_shouldPush = false;
+ 
+ 	_vm->_game->_script->pop();
++	_vm->_util->_keepKeys = keepKeys;
+ 
+ 	recalculate(false);
+ }
+@@ -1726,6 +1734,8 @@
+ 	// touch device can show its keyboard (no-op on backends without a virtual keyboard).
+ 	if (hasInput)
+ 		g_system->setFeatureState(OSystem::kFeatureVirtualKeyboard, true);
++	bool inputActive = _inputActive;
++	_inputActive = hasInput;
+ 
+ 	while ((id == 0) && !_vm->_inter->_terminate && !_vm->shouldQuit()) {
+ 		uint16 key = 0;
+@@ -1779,6 +1789,7 @@
+ 		id = 0;
+ 	}
+ 
++	_inputActive = inputActive;
+ 	if (hasInput)
+ 		g_system->setFeatureState(OSystem::kFeatureVirtualKeyboard, false);
+ 
+--- a/engines/gob/hotspots.h
++++ b/engines/gob/hotspots.h
+@@ -118,6 +118,8 @@
+ #endif
+ 
+ private:
++	bool _inputActive = false; // adibou-web patch: a text input field waits for typing
++
+ 	struct Hotspot {
+ 		uint16  id;
+ 		uint16  left;
+--- a/engines/gob/util.cpp
++++ b/engines/gob/util.cpp
+@@ -184,7 +184,7 @@
+ }
+ 
+ bool Util::getKeyFromBuffer(Common::KeyState &key) {
+-	if (_keyBufferHead == _keyBufferTail) return false;
++	if (_keepKeys || _keyBufferHead == _keyBufferTail) return false;
+ 
+ 	key = _keyBuffer[_keyBufferTail];
+ 	_keyBufferTail = (_keyBufferTail + 1) % KEYBUFSIZE;
+@@ -404,6 +404,10 @@
+ 	int16 mouseX;
+ 	int16 mouseY;
+ 
++	// adibou-web patch: checkKeys() pops a key each time and this loop dropped it, so keys
++	// typed while the button was held (a tap holds it >= 150 ms) were lost. Keep them.
++	bool keepKeys = _keepKeys;
++	_keepKeys = true;
+ 	_vm->_game->checkKeys(&mouseX, &mouseY, &buttons, drawMouse);
+ 	while (buttons != 0) {
+ 		if (drawMouse != 0)
+@@ -411,6 +415,7 @@
+ 		delay(10);
+ 		_vm->_game->checkKeys(&mouseX, &mouseY, &buttons, drawMouse);
+ 	}
++	_keepKeys = keepKeys;
+ }
+ 
+ void Util::forceMouseUp(bool onlyWhenSynced) {
+--- a/engines/gob/util.h
++++ b/engines/gob/util.h
+@@ -85,6 +85,9 @@
+ 
+ class Util {
+ public:
++	// adibou-web patch: while true, keys stay in the buffer (see waitMouseRelease(), Hotspots::call()).
++	bool _keepKeys = false;
++
+ 	struct ListNode;
+ 	struct ListNode {
+ 		void *pData;
+--- a/engines/gob/videoplayer.cpp
++++ b/engines/gob/videoplayer.cpp
+@@ -896,7 +896,9 @@
+ 		_vm->_util->getMouseState(&_vm->_global->_inter_mouseX,
+ 				&_vm->_global->_inter_mouseY, &_vm->_game->_mouseButtons);
+ 
+-		int16 key = _vm->_util->checkKey();
++		// adibou-web patch: a live (background) video must not take keys from the buffer:
++		// a face animation on the name screen swallowed the letters typed meanwhile.
++		int16 key = video.live ? 0 : _vm->_util->checkKey();
+ 		_vm->_inter->storeKey(key);
+ 
+ 		// Check for that specific key

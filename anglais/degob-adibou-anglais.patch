@@ -1,0 +1,57 @@
+diff --git a/engines/gob/degob_script_v2.cpp b/engines/gob/degob_script_v2.cpp
+index c25b6e4..cfc8fb8 100644
+--- a/engines/gob/degob_script_v2.cpp
++++ b/engines/gob/degob_script_v2.cpp
+@@ -700,12 +700,13 @@ void Script_v2::goblinOpcode(int i, FuncParams &params) {
+ 		(this->*op)(params);
+ }
+ 
++int g_gobParamCount = 0;
+ void Script_v2::o2_goblinFunc(FuncParams &params) {
+ 	FuncParams gobParams;
+ 	int16 cmd;
+ 
+ 	cmd = (int16) readUint16();
+-	skip(2);
++	g_gobParamCount = readUint16();
+ 
+ 	if (cmd != 101)
+ 		goblinOpcode(cmd, gobParams);
+diff --git a/engines/gob/degob_script_v7.cpp b/engines/gob/degob_script_v7.cpp
+index be89f55..876b4e3 100644
+--- a/engines/gob/degob_script_v7.cpp
++++ b/engines/gob/degob_script_v7.cpp
+@@ -381,7 +381,7 @@ void Script_v7::setupOpcodes() {
+ 		/* CC */
+ 		{OPCODET(o7_draw0xCC), {PARAM_VARINDEX}},
+ 		{OPCODET(o7_draw0xCD), {PARAM_EXPR, PARAM_VARINDEX, PARAM_VARINDEX, PARAM_VARINDEX, PARAM_VARINDEX, PARAM_VARINDEX}},
+-		{OPCODET(o7_draw0xCE), {PARAM_VARINDEX, PARAM_VARINDEX, PARAM_VARINDEX}},
++		{OPCODET(o7_draw0xCE), {PARAM_VARINDEX, PARAM_VARINDEX, PARAM_VARINDEX, PARAM_VARINDEX}},
+ 		{TYPE_NONE, 0, 0, {PARAM_NONE}},
+ 		/* D0 */
+ 		{TYPE_NONE, 0, 0, {PARAM_NONE}},
+@@ -686,6 +686,7 @@ void Script_v7::funcOpcode(byte i, byte j, FuncParams &params) {
+ 		(this->*op)(params);
+ }
+ 
++extern int g_gobParamCount;
+ void Script_v7::goblinOpcode(int i, FuncParams &params) {
+ 	int n = -1;
+ 	for (int j = 0; j < ARRAYSIZE(_goblinFuncLookUp); j++)
+@@ -704,8 +705,14 @@ void Script_v7::goblinOpcode(int i, FuncParams &params) {
+ 	}
+ 
+ 	if (type == TYPE_NONE) {
+-		warning("No such opcodeGoblin: %d (%d)", i, n);
+-		o1_dummy(params);
++		static char gobDesc[32];
++		snprintf(gobDesc, sizeof(gobDesc), "gob_%d", i);
++		params.desc = gobDesc;
++		startFunc(params);
++		for (int k = 0; k < g_gobParamCount; k++)
++			print(k ? ", 0x%04X" : "0x%04X", readUint16());
++		endFunc();
++		return;
+ 	}
+ 	if ((type == TYPE_TEXTDESC) || (type == TYPE_BOTHDESC)) {
+ 		const Param *param = _opcodesGoblinV7[n].params;

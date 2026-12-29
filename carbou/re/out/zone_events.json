@@ -1,0 +1,358 @@
+{
+ "10": {
+  "+0x0c": "field0x96c",
+  "+0x10": "1",
+  "+0x14": "field0x958"
+ },
+ "11": {
+  "+0x00": "Fonction_Module",
+  "+0x0c": "field0x96c",
+  "+0x10": "2",
+  "+0x14": "field0x958"
+ },
+ "12": {
+  "+0x00": "Fonction_Module",
+  "+0x0c": "field0x96c",
+  "+0x10": "3",
+  "+0x14": "field0x958"
+ },
+ "13": {
+  "+0x00": "Fonction_Module",
+  "+0x0c": "field0x96c",
+  "+0x10": "4",
+  "+0x14": "field0x958"
+ },
+ "14": {
+  "+0x00": "Fonction_Module",
+  "+0x0c": "field0x96c",
+  "+0x10": "5",
+  "+0x14": "field0x958"
+ },
+ "15": {
+  "+0x00": "Fonction_Module",
+  "+0x0c": "field0x96c",
+  "+0x10": "6",
+  "+0x14": "field0x958"
+ },
+ "16": {
+  "+0x00": "Fonction_Module",
+  "+0x0c": "field0x96c",
+  "+0x10": "7",
+  "+0x14": "field0x958"
+ },
+ "17": {
+  "+0x00": "Fonction_Module",
+  "+0x0c": "field0x96c",
+  "+0x10": "8",
+  "+0x14": "field0x958"
+ },
+ "21": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "22": {
+  "+0x04": "Out_Check_Vitesse_Func",
+  "+0x10": "zone21",
+  "+0x14": "zone82",
+  "+0x18": "0",
+  "+0x1c": "0"
+ },
+ "23": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "24": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone23",
+  "+0x14": "KORCD01"
+ },
+ "25": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "26": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone25",
+  "+0x14": "KORCG01"
+ },
+ "27": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "28": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone27",
+  "+0x14": "KORMG01"
+ },
+ "29": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "30": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone29",
+  "+0x14": "KORMD01"
+ },
+ "31": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "32": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone31",
+  "+0x14": "KORND01"
+ },
+ "33": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "34": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone33",
+  "+0x14": "KORNG01"
+ },
+ "35": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "36": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone35",
+  "+0x14": "KORFD01"
+ },
+ "37": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "38": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone37",
+  "+0x14": "KORFG01"
+ },
+ "39": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "40": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone39",
+  "+0x14": "KORLD01"
+ },
+ "41": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "42": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone41",
+  "+0x14": "KORLG01"
+ },
+ "43": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "44": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone43",
+  "+0x14": "KORED01"
+ },
+ "45": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "46": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone45",
+  "+0x14": "KOREG01"
+ },
+ "47": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "48": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone47",
+  "+0x14": "KORGD02"
+ },
+ "49": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "50": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone49",
+  "+0x14": "KORGD01"
+ },
+ "51": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "52": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone51",
+  "+0x14": "KORVD01"
+ },
+ "53": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "54": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone53",
+  "+0x14": "KOROD02"
+ },
+ "55": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "56": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone55",
+  "+0x14": "KOROG01"
+ },
+ "61": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "62": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone61",
+  "+0x14": "KORV201"
+ },
+ "63": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "64": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone63",
+  "+0x14": "KORV101"
+ },
+ "65": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "66": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone65",
+  "+0x14": "KORRP01"
+ },
+ "69": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "70": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone69",
+  "+0x14": "KORLI01"
+ },
+ "71": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "72": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone71",
+  "+0x14": "KORND02"
+ },
+ "73": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "74": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone73",
+  "+0x14": "KORGG01"
+ },
+ "75": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "76": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone75",
+  "+0x14": "KOROD01"
+ },
+ "77": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "78": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone77",
+  "+0x14": "KORMG02"
+ },
+ "79": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "80": {
+  "+0x04": "Out_Panneau_Func",
+  "+0x10": "zone79",
+  "+0x14": "KORMD02"
+ },
+ "82": {
+  "+0x08": "Over_Test_Vitesse_Func",
+  "+0x04": "Out_Test_Vitesse_Func",
+  "+0x10": "0x5354",
+  "+0x14": "0",
+  "+0x20": "0",
+  "+0x24": "0",
+  "+0x28": "0"
+ },
+ "89": {
+  "+0x00": "In_Panneau_Func",
+  "+0x04": "Out_Panneau_Func"
+ },
+ "90": {
+  "+0x04": "Out_Init_RP",
+  "+0x10": "0",
+  "+0x14": "zone89"
+ },
+ "91": {
+  "+0x04": "Out_Test_RP",
+  "+0x10": "zone90",
+  "+0x14": "1"
+ },
+ "92": {
+  "+0x04": "Out_Test_RP",
+  "+0x10": "zone90",
+  "+0x14": "2"
+ },
+ "93": {
+  "+0x04": "Out_Test_RP",
+  "+0x10": "zone90",
+  "+0x14": "3"
+ },
+ "94": {
+  "+0x04": "Out_Test_RP",
+  "+0x10": "zone90",
+  "+0x14": "4"
+ },
+ "95": {
+  "+0x04": "Out_Test_RP",
+  "+0x10": "zone90",
+  "+0x14": "5"
+ },
+ "96": {
+  "+0x04": "Out_Test_RP",
+  "+0x10": "zone90",
+  "+0x14": "6"
+ },
+ "97": {
+  "+0x04": "Out_Test_RP",
+  "+0x10": "zone90",
+  "+0x14": "7"
+ },
+ "98": {
+  "+0x04": "Out_Test_RP",
+  "+0x10": "zone90",
+  "+0x14": "8"
+ },
+ "100": {
+  "+0x04": "Fonction_Out_Zone_no_conso"
+ },
+ "255": {
+  "+0x10": "*(int *)(param_1 + 0xedc)"
+ }
+}

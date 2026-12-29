@@ -1,0 +1,169 @@
+--- a/backends/fs/emscripten/http-fs.cpp
++++ b/backends/fs/emscripten/http-fs.cpp
+@@ -138,67 +138,115 @@
+ // adibou-web patch: read big files with HTTP Range requests, in blocks, instead of
+ // downloading the whole file into memory (Adibou 2's INTROENV.ITK is 433 MB, which made the
+ // wasm heap reach ~470 MB and crashed iOS Safari). Needs a server that answers 206.
+-EM_ASYNC_JS(bool, _httpFsFetchRange, (const char *url, byte *dataPtr, int start, int length), {
++// Patch 0006: each request has a 15 s timeout and 5 attempts (backoff 1, 2, 4, 8 s), and waits
++// while the page is hidden (iOS fails requests of a locked tablet). nextLength > 0 starts
++// fetching the following block in the background (read-ahead for sequential reads).
++EM_ASYNC_JS(bool, _httpFsFetchRange, (const char *url, byte *dataPtr, int start, int length, int nextLength), {
+ 	url = UTF8ToString(url);
+-	try {
+-		const response = await fetch(url, { headers: { 'Range': 'bytes=' + start + '-' + (start + length - 1) } });
+-		if (response.status == 206) {
+-			const bytes = new Uint8Array(await response.arrayBuffer());
+-			if (bytes.length == length) {
+-				Module.writeArrayToMemory(bytes, dataPtr);
+-				return true;
++	const get = async (s, n) => {
++		for (let attempt = 1; attempt <= 5; attempt++) {
++			if (attempt > 1)
++				await new Promise(r => setTimeout(r, 500 * 2 ** (attempt - 1)));
++			while (document.hidden)
++				await new Promise(r => document.addEventListener('visibilitychange', r, { once: true }));
++			const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 15000);
++			try {
++				const response = await fetch(url, { headers: { 'Range': 'bytes=' + s + '-' + (s + n - 1) }, signal: abort.signal, cache: attempt > 1 ? 'reload' : 'default' });
++				const bytes = response.status == 206 ? new Uint8Array(await response.arrayBuffer()) : null;
++				if (bytes && bytes.length == n)
++					return bytes;
++				console.warn("HTTPFilesystemNode: range " + s + "+" + n + " of " + url + ": HTTP " + response.status + ", attempt " + attempt);
++			} catch (error) {
++				console.warn("HTTPFilesystemNode: range " + s + "+" + n + " of " + url + ": " + error + ", attempt " + attempt);
++			} finally {
++				clearTimeout(timer);
+ 			}
+ 		}
+-		console.error("HTTPFilesystemNode: range " + start + "+" + length + " of " + url + " failed: HTTP " + response.status);
+-	} catch (error) {
+-		console.error(error);
++		return null;
++	};
++	const ahead = globalThis.httpFsReadAhead;
++	let bytes = null;
++	if (ahead && ahead.url == url && ahead.start == start) {
++		globalThis.httpFsReadAhead = null;
++		bytes = await ahead.promise;
+ 	}
+-	return false;
++	if (!bytes || bytes.length != length)
++		bytes = await get(start, length);
++	if (!bytes) {
++		console.error("HTTPFilesystemNode: range " + start + "+" + length + " of " + url + " failed after 5 attempts");
++		return false;
++	}
++	Module.writeArrayToMemory(bytes, dataPtr);
++	if (nextLength > 0)
++		globalThis.httpFsReadAhead = { url: url, start: start + length, promise: get(start + length, nextLength) };
++	return true;
+ });
+ 
+ class HTTPRangeReadStream : public Common::SeekableReadStream {
+ 	static const uint32 kBlockSize = 512 * 1024;
+-	static const uint kMaxBlocks = 32; // cache: 16 MB per open file
++	static const uint kMaxBlocks = 64; // patch 0006: one 32 MB cache shared by all open files
+ 	struct Block {
++		Common::String url;
+ 		int64 index;
+ 		uint32 lastUse;
+ 		byte *data;
+ 	};
++	static Common::Array<Block> &cache() {
++		static Common::Array<Block> blocks;
++		return blocks;
++	}
++	static uint32 &useCounter() {
++		static uint32 c = 0;
++		return c;
++	}
+ 	Common::String _url;
+-	int64 _size, _pos;
++	int64 _size, _pos, _lastIndex;
+ 	bool _err, _eos;
+-	uint32 _clock;
+-	Common::Array<Block> _blocks;
++
++	Block *findBlock(int64 index) {
++		Common::Array<Block> &blocks = cache();
++		for (uint i = 0; i < blocks.size(); i++)
++			if (blocks[i].index == index && blocks[i].url == _url)
++				return &blocks[i];
++		return nullptr;
++	}
+ 
++	uint32 blockLength(int64 index) const { return (uint32)MIN<int64>(kBlockSize, _size - index * kBlockSize); }
++
+ 	const byte *getBlock(int64 index) {
++		bool sequential = (index == _lastIndex + 1);
++		_lastIndex = index;
++		if (Block *hit = findBlock(index)) {
++			hit->lastUse = ++useCounter();
++			return hit->data;
++		}
++		Common::Array<Block> &blocks = cache();
+ 		Block *slot = nullptr;
+-		for (uint i = 0; i < _blocks.size(); i++) {
+-			if (_blocks[i].index == index) {
+-				_blocks[i].lastUse = ++_clock;
+-				return _blocks[i].data;
+-			}
+-			if (!slot || _blocks[i].lastUse < slot->lastUse)
+-				slot = &_blocks[i];
++		if (blocks.size() < kMaxBlocks) {
++			blocks.push_back(Block{_url, -1, 0, new byte[kBlockSize]});
++			slot = &blocks.back();
++		} else {
++			for (uint i = 0; i < blocks.size(); i++)
++				if (!slot || blocks[i].lastUse < slot->lastUse)
++					slot = &blocks[i];
+ 		}
+-		if (_blocks.size() < kMaxBlocks) {
+-			_blocks.push_back(Block{-1, 0, new byte[kBlockSize]});
+-			slot = &_blocks.back();
+-		}
+-		uint32 length = (uint32)MIN<int64>(kBlockSize, _size - index * kBlockSize);
++		slot->url = _url;
+ 		slot->index = -1;
+-		if (!_httpFsFetchRange(_url.c_str(), slot->data, (int)(index * kBlockSize), (int)length))
+-			return nullptr;
+-		slot->index = index;
+-		slot->lastUse = ++_clock;
+-		return slot->data;
++		slot->lastUse = ++useCounter();
++		int64 next = index + 1;
++		int nextLength = (sequential && next * kBlockSize < _size && !findBlock(next)) ? (int)blockLength(next) : 0;
++		// Two tries: each one is 5 attempts with backoff in JS (about 15 s plus timeouts).
++		for (int tries = 0; tries < 2; tries++) {
++			if (_httpFsFetchRange(_url.c_str(), slot->data, (int)(index * kBlockSize), (int)blockLength(index), nextLength)) {
++				slot->index = index;
++				return slot->data;
++			}
++		}
++		return nullptr;
+ 	}
+ 
+ public:
+-	HTTPRangeReadStream(const Common::String &url, int64 size) : _url(url), _size(size), _pos(0), _err(false), _eos(false), _clock(0) {}
+-	~HTTPRangeReadStream() override {
+-		for (uint i = 0; i < _blocks.size(); i++)
+-			delete[] _blocks[i].data;
+-	}
++	HTTPRangeReadStream(const Common::String &url, int64 size) : _url(url), _size(size), _pos(0), _lastIndex(-2), _err(false), _eos(false) {}
+ 	bool err() const override { return _err; }
+ 	void clearErr() override { _err = false; _eos = false; }
+ 	bool eos() const override { return _eos; }
+@@ -210,10 +258,12 @@
+ 			return false;
+ 		_pos = newPos;
+ 		_eos = false;
++		_err = false; // patch 0006: a failed read must not break the archive for the whole session
+ 		return true;
+ 	}
+ 	uint32 read(void *dataPtr, uint32 dataSize) override {
+ 		uint32 done = 0;
++		_err = false;
+ 		while (done < dataSize) {
+ 			if (_pos >= _size) {
+ 				_eos = true;
